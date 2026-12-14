@@ -13,7 +13,7 @@ cp Info.plist "$app/Contents/"
 cp Resources/birds.json Resources/Dawn.icns "$resources/"
 # Media stays local. Either folder can be empty or incomplete.
 shopt -s nullglob
-for asset in data/photos/[0-9]*.jpg "${STARTER_DIR:-data/recordings}"/[0-9]*.mp3; do
+for asset in Data/photos/[0-9]*.jpg "${STARTER_DIR:-Data/recordings}"/[0-9]*.mp3; do
     cp "$asset" "$resources/"
 done
 shopt -u nullglob

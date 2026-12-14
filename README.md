@@ -16,14 +16,14 @@ The app is signed locally for development. Tests cover bird selection, the revie
 
 ## Local data
 
-Git ignores the entire `data/` directory. Without photos the app shows a bird symbol. To fetch missing photos from Wikimedia Commons and rebuild, run the following commands.
+Git ignores the entire `Data/` directory. Without photos the app shows a bird symbol. To fetch missing photos from Wikimedia Commons and rebuild, run the following commands.
 
 ```sh
 ./fetch-photos.sh
 ./build.sh
 ```
 
-The build copies optional `data/photos/<id>.jpg` and `data/recordings/<id>.mp3` files into the local app bundle. IDs come from `Resources/birds.json`. Use the credited originals for the starter tracks because the app adjusts playback for those recordings.
+The build copies optional `Data/photos/<id>.jpg` and `Data/recordings/<id>.mp3` files into the local app bundle. IDs come from `Resources/birds.json`. Use the credited originals for the starter tracks because the app adjusts playback for those recordings.
 
 ## Recordings
 

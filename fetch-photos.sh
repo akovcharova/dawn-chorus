@@ -1,12 +1,12 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
-mkdir -p data/photos
-temp=$(mktemp -d data/photos/.fetch.XXXXXXXX)
+mkdir -p Data/photos
+temp=$(mktemp -d Data/photos/.fetch.XXXXXXXX)
 trap 'rm -rf -- "${temp:?}"' EXIT
 while read -r id url; do
     [[ "$id" =~ ^[0-9]+$ && "$url" == https://upload.wikimedia.org/wikipedia/commons/* ]] || exit 1
-    target="data/photos/$id.jpg"
+    target="Data/photos/$id.jpg"
     [[ -f "$target" ]] && continue
     echo "Downloading $target"
     curl -fsSL --proto '=https' --retry 2 --max-time 90 -A 'DawnChorus/1.2 (macOS; local bird guide)' "$url" -o "$temp/original.jpg"
