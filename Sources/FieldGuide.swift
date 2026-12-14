@@ -5,20 +5,23 @@ struct DownloadPanel: View {
   @ObservedObject var collection: CollectionModel
   var body: some View {
     VStack(alignment: .leading, spacing: 9) {
-      Text("Xeno-canto  ·  \(collection.tracks.count) of \(flock.count*3) extra songs").font(
-        .headline)
       Text(
-        "Add three songs per bird for offline practice. Your key goes only to Xeno-canto and isn’t saved."
-      ).fixedSize(horizontal: false, vertical: true)
+        collection.replacements > 0
+          ? "Find different songs for flagged clips. Your key goes only to Xeno-canto and isn’t saved."
+          : "Download songs for offline practice. Your key goes only to Xeno-canto and isn’t saved."
+      )
+      .fixedSize(horizontal: false, vertical: true)
       if collection.busy {
         HStack {
           ProgressView().controlSize(.small)
           Button("Stop download") { collection.task?.cancel() }
         }
-      } else if collection.tracks.count < flock.count * 3 {
+      } else if collection.missing > 0 {
         HStack {
           SecureField("Xeno-canto API key", text: $collection.key).textFieldStyle(.roundedBorder)
-          Button("Download songs") { collection.fetch() }.disabled(collection.key.isEmpty)
+          Button(collection.replacements > 0 ? "Find replacements" : "Download songs") {
+            collection.fetch(replaceOnly: collection.replacements > 0)
+          }.disabled(collection.key.isEmpty)
             .buttonStyle(.borderedProminent).tint(pine)
         }
       }
@@ -74,6 +77,25 @@ struct Guide: View {
         Text("Switch birds on or off at any time. Your ratings stay saved.").font(.callout)
       }.padding(13).background(pine.opacity(0.07), in: RoundedRectangle(cornerRadius: 13))
       ScrollView {
+        if !collection.flags.isEmpty {
+          VStack(alignment: .leading, spacing: 7) {
+            Label("Flagged recordings", systemImage: "flag.fill").font(.headline).foregroundStyle(
+              rust)
+            Text("These clips stay out of practice. Restore one to hear it again.").font(.callout)
+            ForEach(flock) { b in
+              ForEach(collection.excluded(for: b), id: \.self) { url in
+                HStack {
+                  Text(b.name)
+                  Text(url == b.audio ? "Starter" : url.deletingPathExtension().lastPathComponent)
+                    .font(.caption)
+                  Spacer()
+                  Button("Restore") { collection.mark(url, flagged: false) }.disabled(
+                    collection.busy)
+                }
+              }
+            }
+          }.padding(12).background(rust.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
+        }
         VStack(spacing: 0) {
           ForEach(flock) { b in
             HStack(alignment: .top, spacing: 12) {
@@ -115,7 +137,9 @@ struct Guide: View {
         }
       }
       DisclosureGroup(
-        "Xeno-canto  ·  \(collection.tracks.count) extra songs", isExpanded: $game.showImports
+        collection.replacements > 0
+          ? "Xeno-canto  ·  Replacements needed (\(collection.replacements))"
+          : "Xeno-canto  ·  \(collection.tracks.count) downloads", isExpanded: $game.showImports
       ) {
         DownloadPanel(collection: collection)
       }.tint(pine)

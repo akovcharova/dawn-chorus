@@ -41,6 +41,7 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
     prefs.set(birds.sorted(), forKey: "practiceBirds")
   }
   func finishEditing() {
+    if let justFlagged, !collection.flagged(justFlagged) { self.justFlagged = nil }
     guard let original = before else { return }
     before = nil
     guard original != active else { return }
@@ -63,8 +64,28 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
   @Published var library = false
   @Published var error = false
   var total: Int { count.reduce(0, +) }
-  let collection = CollectionModel()
-  var selected: URL?
+  let collection: CollectionModel
+  init(prefs: UserDefaults = .standard) {
+    collection = CollectionModel(prefs: prefs)
+  }
+  @Published var selected: URL?
+  @Published var justFlagged: URL?
+  func flagCurrent() {
+    guard let clip = selected else { return }
+    stop()
+    collection.mark(clip, flagged: true)
+    justFlagged = clip
+    selected = nil
+    tried = false
+    showImports = true
+  }
+  func undoFlag() {
+    guard let clip = justFlagged else { return }
+    collection.mark(clip, flagged: false)
+    selected = clip
+    tried = true
+    justFlagged = nil
+  }
   func pick(_ bird: Bird, prefs: UserDefaults = .standard) -> URL? {
     let all = collection.songs(for: bird)
     if all.count <= 1 { return all.first }
@@ -102,6 +123,7 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
         library = true
         return
       }
+      justFlagged = nil
       let extra = selected != bird.audio
       let p = try AVAudioPlayer(contentsOf: selected)
       player = p
@@ -134,12 +156,15 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
   func next(prefer: Set<Int> = []) {
     stop()
     selected = nil
+    justFlagged = nil
     shown = false
     hint = false
     tried = false
     guess = nil
     guard total < 10 else { return }
-    let pool = flock.filter { active.contains($0.id) }
+    let group = flock.filter { active.contains($0.id) }
+    let playable = group.filter { !collection.songs(for: $0).isEmpty }
+    let pool = playable.isEmpty ? group : playable
     let candidates = pool.shuffled().filter { !ids.suffix(min(2, pool.count - 1)).contains($0.id) }
     func score(_ b: Bird) -> Double {
       if let r = retry[b.id], r <= total { return -1e12 }

@@ -1,10 +1,19 @@
 import AVFoundation
 import SwiftUI
 
+private struct FakeSongs: SongProvider {
+  let options: [Candidate]
+  func search(_ bird: Bird, key: String) async throws -> [Candidate] {
+    assert(bird.id == 0)
+    return options
+  }
+  func download(_ r: Recording) async throws { assert(r.id == "70000") }
+}
+
 @main struct Test {
-  @MainActor static func main() throws {
-    let g = Session()
+  @MainActor static func main() async throws {
     let testPrefs = UserDefaults(suiteName: "test." + UUID().uuidString)!
+    let g = Session(prefs: testPrefs)
     g.collection.tracks = []
     if !flock[0].hasStarter { assert(g.pick(flock[0], prefs: testPrefs) == nil) }
     var row: [String: Any] = [
@@ -25,6 +34,48 @@ import SwiftUI
     for i in stride(from: 0, to: results.count, by: count) {
       assert(Set(results[i..<i + count]).count == count)
     }
+    let clip = g.collection.tracks[0].url
+    g.selected = clip
+    g.tried = true
+    let reviews = g.history[0]?.visits
+    g.flagCurrent()
+    assert(g.selected == nil && g.total == 0 && reviews == g.history[0]?.visits)
+    assert(CollectionModel(prefs: testPrefs).flagged(clip))
+    for _ in 0..<12 { assert(g.pick(flock[0], prefs: testPrefs) != clip) }
+    g.undoFlag()
+    assert(g.selected == clip && g.collection.replacements == 0)
+    if flock[0].hasStarter {
+      g.selected = flock[0].audio
+      g.flagCurrent()
+      assert(
+        g.collection.replacements == 1
+          && !g.collection.songs(for: flock[0]).contains(flock[0].audio))
+      g.undoFlag()
+    }
+    g.selected = clip
+    g.flagCurrent()
+    let clean = Candidate(row, flock[0])!
+    row["id"] = "1"
+    let old = Candidate(row, flock[0])!
+    row["id"] = "70001"
+    row["also"] = ["Other bird"]
+    let noisy = Candidate(row, flock[0])!
+    assert(g.collection.replacements == 1)
+    g.collection.key = "test"
+    g.collection.fetch(replaceOnly: true, provider: FakeSongs(options: [old, noisy, clean]))
+    await g.collection.task?.value
+    assert(g.collection.key.isEmpty && g.collection.replacements == 0)
+    assert(g.collection.songs(for: flock[0]).count == count)
+    assert(!g.collection.songs(for: flock[0]).contains(clip))
+    for u in g.collection.songs(for: flock[0]) { g.collection.mark(u, flagged: true) }
+    assert(g.pick(flock[0], prefs: testPrefs) == nil)
+    g.active = [0, 1]
+    g.collection.tracks.append(
+      Recording(id: "555", species: 1, author: "Sample", license: "", ext: "mp3"))
+    g.start()
+    assert(g.bird.id == 1)
+    for u in g.collection.excluded(for: flock[0]) { g.collection.mark(u, flagged: false) }
+    assert(g.collection.flags.isEmpty)
     g.collection.tracks = []
     g.active = starters
     g.start()
@@ -68,6 +119,6 @@ import SwiftUI
       }
       assert(g.total == 10)
     }
-    print("Passed recording rotation, bird selection, assets and 100 practice rounds.")
+    print("Passed flags, replacement, rotation, bird selection, assets and 100 practice rounds.")
   }
 }

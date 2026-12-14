@@ -48,11 +48,17 @@ struct Candidate {
     rank =
       (east ? 10 : 0) + (kind == "song" ? 6 : 0) + (q == "A" ? 4 : 0) + (seconds <= 45 ? 2 : 0)
       + (ext == "mp3" ? 1 : 0)
-    if let also = x["also"] as? [String], also.contains(where: { !$0.isEmpty }) { rank -= 4 }
+    // Prefer isolated songs to recordings with other species in the background.
+    if let also = x["also"] as? [String], also.contains(where: { !$0.isEmpty }) { rank -= 35 }
+    if kind != "song" { rank -= 15 }
     record = Recording(id: id, species: b.id, author: field("rec"), license: lic, ext: ext)
   }
 }
-final class XCClient: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+protocol SongProvider: Sendable {
+  func search(_ bird: Bird, key: String) async throws -> [Candidate]
+  func download(_ r: Recording) async throws
+}
+final class XCClient: NSObject, SongProvider, URLSessionTaskDelegate, @unchecked Sendable {
   static let shared = XCClient()
   private lazy var session = URLSession(
     configuration: .ephemeral, delegate: self, delegateQueue: nil)
@@ -107,16 +113,44 @@ final class XCClient: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
   }
 }
 @MainActor final class CollectionModel: ObservableObject {
+  private let prefs: UserDefaults
+  @Published private(set) var flags: Set<String>
+  init(prefs: UserDefaults = .standard) {
+    self.prefs = prefs
+    flags = Set(prefs.stringArray(forKey: "flaggedClips") ?? [])
+  }
+  func mark(_ url: URL, flagged: Bool) {
+    if flagged { flags.insert(url.lastPathComponent) } else { flags.remove(url.lastPathComponent) }
+    prefs.set(flags.sorted(), forKey: "flaggedClips")
+    if !busy { message = "" }
+  }
+  func flagged(_ url: URL) -> Bool { flags.contains(url.lastPathComponent) }
   @Published var tracks = Recording.read()
-  func songs(for bird: Bird) -> [URL] {
+  private func available(for bird: Bird) -> [URL] {
     let extra = tracks.filter { $0.species == bird.id }.map { $0.url }
-    return bird.hasStarter ? [bird.audio] + extra : extra
+    return (bird.hasStarter ? [bird.audio] : []) + extra
+  }
+  func songs(for bird: Bird) -> [URL] {
+    available(for: bird).filter { !flagged($0) }
+  }
+  func excluded(for bird: Bird) -> [URL] {
+    available(for: bird).filter(flagged)
+  }
+  func needed(for bird: Bird) -> Int {
+    max(0, 3 + (bird.hasStarter ? 1 : 0) - songs(for: bird).count)
+  }
+  var missing: Int { flock.reduce(0) { $0 + needed(for: $1) } }
+  var replacements: Int {
+    flock.reduce(0) { $0 + min(needed(for: $1), excluded(for: $1).count) }
+  }
+  func accepts(_ candidate: Candidate) -> Bool {
+    !flagged(candidate.record.url) && !tracks.contains { $0.id == candidate.record.id }
   }
   @Published var key = ""
   @Published var busy = false
   @Published var message = ""
   var task: Task<Void, Never>?
-  func fetch() {
+  func fetch(replaceOnly: Bool = false, provider: any SongProvider = XCClient.shared) {
     let secret = key.trimmingCharacters(in: .whitespacesAndNewlines)
     key = ""
     guard !secret.isEmpty && !busy else { return }
@@ -128,31 +162,40 @@ final class XCClient: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
       }
       do {
         for b in flock {
-          var saved = tracks.filter { $0.species == b.id }
-          if saved.count >= 3 { continue }
+          let limit = replaceOnly ? min(needed(for: b), excluded(for: b).count) : needed(for: b)
+          guard limit > 0 else { continue }
+          var remaining = limit
           message = "Finding songs for " + b.name + "…"
-          var options = try await XCClient.shared.search(b, key: secret).filter { c in
-            !tracks.contains { $0.id == c.record.id }
+          var options = try await provider.search(b, key: secret).filter { c in
+            accepts(c)
           }
           var tries = 0
-          while saved.count < 3 && !options.isEmpty && tries < 8 {
+          while remaining > 0 && needed(for: b) > 0 && !options.isEmpty && tries < 8 {
             try Task.checkCancellation()
-            let authors = Set(saved.map { $0.author })
+            let authors = Set(tracks.filter { $0.species == b.id }.map { $0.author })
             func score(_ c: Candidate) -> Int {
               c.rank - (authors.contains(c.record.author) ? 12 : 0)
             }
             let idx = options.indices.max { score(options[$0]) < score(options[$1]) }!
-            let r = options.remove(at: idx).record
+            let rCandidate = options.remove(at: idx)
+            let r = rCandidate.record
+            guard accepts(rCandidate) else { continue }
             tries += 1
-            do { try await XCClient.shared.download(r) } catch ImportIssue.server { continue }
+            do { try await provider.download(r) } catch ImportIssue.server { continue }
             tracks.append(r)
-            saved.append(r)
+            remaining -= 1
           }
         }
-        message =
-          tracks.count == flock.count * 3
-          ? "All songs are ready offline."
-          : "Some birds have fewer than three new songs. You can retry later."
+        if replaceOnly {
+          message =
+            replacements == 0
+            ? "Replacements ready. Flagged clips stay out of practice."
+            : "Some replacements are still missing. Try again later."
+        } else {
+          message =
+            missing == 0
+            ? "All songs are ready offline." : "Some songs are still missing. Try again later."
+        }
       } catch ImportIssue.key {
         message = "Xeno-canto rejected the request. Check your API key and try again."
       } catch ImportIssue.limit {

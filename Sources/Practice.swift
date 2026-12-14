@@ -12,11 +12,40 @@ struct Practice: View {
     Text(t.uppercased()).tracking(1.8).font(.system(size: 11, weight: .bold))
   }
   var controls: some View {
+    ZStack {
+      playButton
+      HStack {
+        Spacer().frame(width: 379)
+        if game.justFlagged != nil {
+          Button {
+            game.undoFlag()
+          } label: {
+            Label("Undo flag", systemImage: "arrow.uturn.backward")
+          }.buttonStyle(.plain).foregroundStyle(rust).help("Restore the recording you just flagged")
+        } else if game.selected != nil {
+          Button {
+            game.flagCurrent()
+          } label: {
+            Label("Flag for replacement", systemImage: "flag")
+          }.buttonStyle(.plain).foregroundStyle(rust).help(
+            "Stop and exclude just this recording. Find replacements in Field guide.")
+        }
+        Spacer(minLength: 0)
+      }.frame(width: 570)
+    }
+  }
+  var playButton: some View {
     Button {
       game.play()
     } label: {
       Label(
-        game.playing ? "Stop" : game.tried ? "Play again" : "Play song",
+        game.playing
+          ? "Stop"
+          : game.tried
+            ? "Play again"
+            : game.justFlagged == nil
+              ? "Play song"
+              : game.collection.songs(for: game.bird).isEmpty ? "Find songs" : "Play another",
         systemImage: game.playing ? "stop.fill" : "play.fill")
     }.buttonStyle(Key()).frame(width: 170).keyboardShortcut(.space, modifiers: [])
   }

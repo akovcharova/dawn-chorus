@@ -2,6 +2,12 @@
 
 A native SwiftUI app for learning 13 Eastern US birds by ear. Listen, try to recall the bird, then choose **Reveal** and rate the song **Easy**, **Medium**, or **Hard**. **Hint** offers multiple choices. The Field guide lets you pick individual species or add two at a time.
 
+## Flag a busy recording
+
+During playback or after revealing the bird, choose **Flag for replacement** to stop and exclude that clip. **Play another** keeps the same bird and leaves your rating untouched. **Undo flag** restores it immediately. Later, use **Field guide → Flagged recordings → Restore**. The original files stay on disk.
+
+To fill the gaps, open **Field guide → Xeno-canto**, enter your API key and select **Find replacements**. The app skips known clips and favors songs with no other species listed. Background sounds can still be present.
+
 ## Build on macOS
 
 Use a recent Xcode or Command Line Tools installation with Swift 6. The app uses SwiftUI and AVFoundation and has no third-party dependencies.
