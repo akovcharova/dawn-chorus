@@ -1,0 +1,151 @@
+import AVFoundation
+import SwiftUI
+
+struct Practice: View {
+  @ObservedObject var game: Session
+  let grades = ["Easy", "Medium", "Hard"]
+  let colors = [pine, Color(red: 0.87, green: 0.69, blue: 0.34), rust]
+  func title(_ t: String) -> some View {
+    Text(t).font(.system(size: 32, weight: .medium, design: .serif))
+  }
+  func tag(_ t: String) -> some View {
+    Text(t.uppercased()).tracking(1.8).font(.system(size: 11, weight: .bold))
+  }
+  var controls: some View {
+    Button {
+      game.play()
+    } label: {
+      Label(
+        game.playing ? "Stop" : game.tried ? "Play again" : "Play song",
+        systemImage: game.playing ? "stop.fill" : "play.fill")
+    }.buttonStyle(Key()).frame(width: 170).keyboardShortcut(.space, modifiers: [])
+  }
+  var listen: some View {
+    VStack(spacing: 18) {
+      Hills().frame(height: 202).clipShape(RoundedRectangle(cornerRadius: 22))
+      title("Who’s singing?")
+      controls
+      if game.hint && game.active.count == 1 {
+        Text(game.bird.phrase).font(.title3).foregroundStyle(rust)
+      } else if game.hint {
+        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+          ForEach(game.choices) { b in
+            Button(b.name) {
+              game.guess = b.name
+              game.shown = true
+            }
+            .buttonStyle(Key(fill: pine.opacity(0.08), ink: pine))
+          }
+        }
+      } else {
+        Text("Think of the bird’s name. No typing needed.").foregroundStyle(pine.opacity(0.78))
+          .font(.system(size: 15))
+      }
+      Spacer(minLength: 0)
+      HStack(spacing: 12) {
+        if !game.hint {
+          Button {
+            game.hint = true
+          } label: {
+            Label("Hint", systemImage: "lightbulb")
+          }
+          .buttonStyle(Key(fill: pine.opacity(0.09), ink: pine))
+        }
+        Button("Reveal") { game.shown = true }.buttonStyle(Key(fill: rust)).keyboardShortcut(
+          .return, modifiers: [])
+      }
+    }
+  }
+  var answer: some View {
+    VStack(spacing: 8) {
+      ZStack {
+        game.bird.photo.resizable().scaledToFill().frame(width: 570, height: 224)
+          .blur(radius: 20).overlay(pine.opacity(0.4))
+        game.bird.photo.resizable().scaledToFit().frame(height: 224)
+      }.frame(width: 570, height: 224).clipShape(RoundedRectangle(cornerRadius: 22))
+      if let guess = game.guess {
+        Text(guess == game.bird.name ? "Correct!" : "You chose \(guess)").font(.headline)
+          .foregroundStyle(rust)
+      }
+      title(game.bird.name)
+      Text(game.bird.latin).italic()
+      Text("“\(game.bird.phrase)”").font(.system(size: 20, weight: .medium, design: .serif))
+        .foregroundStyle(rust)
+      Text(
+        game.selected != nil && game.selected != game.bird.audio
+          ? game.bird.note.components(separatedBy: " A chickadee sings")[0].components(
+            separatedBy: " Other birds sing")[0] : game.bird.note
+      ).font(.system(size: 15)).multilineTextAlignment(.center).frame(maxWidth: 510).fixedSize(
+        horizontal: false, vertical: true)
+      controls
+      Spacer(minLength: 0)
+      tag("How did that feel?")
+      HStack {
+        ForEach(0..<3) { i in
+          Button(grades[i]) { game.rate(i) }.buttonStyle(
+            Key(fill: colors[i], ink: i == 1 ? pine : .white))
+        }
+      }
+    }
+  }
+  var summary: some View {
+    VStack(spacing: 25) {
+      Hills().frame(height: 200).clipShape(RoundedRectangle(cornerRadius: 22))
+      title("Ten songs, one round")
+      HStack {
+        ForEach(0..<3) { i in
+          VStack {
+            title(String(game.count[i]))
+            tag(grades[i])
+          }.frame(maxWidth: .infinity)
+        }
+      }
+      Text("Birds you found hard will come back sooner.").font(.body)
+      Spacer()
+      Button("Another round") {
+        game.start()
+        game.play()
+      }.buttonStyle(Key())
+    }
+  }
+  var body: some View {
+    VStack(spacing: 18) {
+      HStack {
+        Image(systemName: "sun.horizon.fill").font(.title).foregroundStyle(rust)
+        Text("Dawn Chorus").font(.system(size: 23, weight: .semibold, design: .serif))
+        Spacer()
+        Button {
+          game.stop()
+          game.library = true
+        } label: {
+          Label("Field guide", systemImage: "book")
+        }.buttonStyle(.plain)
+      }
+      HStack {
+        Button {
+          game.stop()
+          game.library = true
+        } label: {
+          HStack(spacing: 5) {
+            tag(
+              "Eastern US   /   \(game.active.count) " + (game.active.count == 1 ? "bird" : "birds")
+            )
+            Image(systemName: "slider.horizontal.3").foregroundStyle(rust)
+          }
+        }.buttonStyle(.plain).help("Choose practice birds")
+        Spacer()
+        tag("Song \(min(10,game.total+1)) of 10")
+      }
+      HStack(spacing: 5) {
+        ForEach(0..<10) { i in
+          Capsule().fill(i < game.total ? pine : i == game.total ? rust : pine.opacity(0.13)).frame(
+            height: 4)
+        }
+      }
+      if game.total == 10 { summary } else if game.shown { answer } else { listen }
+    }.padding(30).frame(width: 630, height: 700).background(paper).foregroundStyle(pine)
+      .sheet(isPresented: $game.library, onDismiss: { game.finishEditing() }) {
+        Guide(game: game, collection: game.collection)
+      }.alert("Couldn’t play this recording", isPresented: $game.error) { Button("OK") {} }
+  }
+}

@@ -1,0 +1,13 @@
+0 https://upload.wikimedia.org/wikipedia/commons/5/5c/Male_northern_cardinal_in_Central_Park_%2852612%29.jpg
+1 https://upload.wikimedia.org/wikipedia/commons/9/97/American_robin_%2871307%29.jpg
+2 https://upload.wikimedia.org/wikipedia/commons/5/55/Mourning_dove_perched_%2861179%29.jpg
+3 https://upload.wikimedia.org/wikipedia/commons/4/4a/Poecile-atricapilla-001.jpg
+4 https://upload.wikimedia.org/wikipedia/commons/f/f3/Zonotrichia_albicollis_CT1.jpg
+5 https://upload.wikimedia.org/wikipedia/commons/d/d3/Carolina_wren_%2814391%29.jpg
+7 https://upload.wikimedia.org/wikipedia/commons/9/9b/20241004_eastern_towhee_pleasant_valley_PD207764.jpg
+9 https://upload.wikimedia.org/wikipedia/commons/0/00/Song_sparrow_in_Prospect_Park_%2893031%29.jpg
+10 https://upload.wikimedia.org/wikipedia/commons/f/f1/House_finch_%2833688%292.jpg
+11 https://upload.wikimedia.org/wikipedia/commons/f/f5/Baltimore_Oriole-_dorsum.jpg
+12 https://upload.wikimedia.org/wikipedia/commons/f/fd/Wood_thrush_%28Hylocichla_mustelina%29_Peten.jpg
+13 https://upload.wikimedia.org/wikipedia/commons/2/29/Spizella-passerina-015_edit.jpg
+14 https://upload.wikimedia.org/wikipedia/commons/0/03/Vireo_olivaceus_-Madison_-Wisconsin_-USA-8.jpg
