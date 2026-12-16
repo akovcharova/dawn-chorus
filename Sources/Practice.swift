@@ -90,13 +90,14 @@ struct Practice: View {
       }
     }.clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
   }
-  var listen: some View {
+  func listen(height: CGFloat) -> some View {
     VStack(spacing: 18) {
       Spacer(minLength: 0)
       title("Who’s singing?")
       playButton
         .padding(.bottom, 34)
         .overlay(alignment: .bottom) { flagButton.frame(height: 22) }
+        .padding(.bottom, min(72, max(16, (height - 500) * 0.24)))
       if game.mode == .recall && game.hint && game.active.count == 1 {
         Text(game.bird.phrase).font(.title3).foregroundStyle(rust)
       } else if game.showChoices {
@@ -286,7 +287,7 @@ struct Practice: View {
             } else if game.shown {
               answer(compact: area.size.height < 620)
             } else {
-              listen
+              listen(height: area.size.height)
             }
           }.frame(width: panelWidth, height: area.size.height)
         }
