@@ -153,22 +153,22 @@ struct Practice: View {
     let color =
       game.correct
       ? Color(red: 0.06, green: 0.38, blue: 0.26) : Color(red: 0.70, green: 0.19, blue: 0.10)
-    return VStack(spacing: 4) {
-      HStack(spacing: compact ? 10 : 14) {
+    return VStack(spacing: 7) {
+      HStack(spacing: 9) {
         Image(systemName: game.correct ? "checkmark.circle.fill" : "xmark.circle.fill")
-          .font(.system(size: compact ? 32 : 46, weight: .semibold))
+          .font(.system(size: compact ? 23 : 29, weight: .semibold))
           .accessibilityHidden(true)
         Text(game.correct ? "Correct!" : "Incorrect")
-          .font(.system(size: compact ? 27 : 36, weight: .bold, design: .rounded))
+          .font(.system(size: compact ? 24 : 30, weight: .bold, design: .rounded))
       }
+      .padding(.horizontal, compact ? 15 : 20)
+      .padding(.vertical, compact ? 7 : 10)
+      .background(color.opacity(0.10), in: Capsule())
       if !game.correct {
         Text("You guessed \(guess)").font(.system(size: compact ? 14 : 17, weight: .medium))
           .fixedSize(horizontal: false, vertical: true)
       }
-    }.foregroundStyle(color).padding(.horizontal, compact ? 14 : 20)
-      .padding(.vertical, compact ? 9 : 16)
-      .frame(maxWidth: .infinity)
-      .background(color.opacity(0.10), in: RoundedRectangle(cornerRadius: 17))
+    }.foregroundStyle(color)
       .accessibilityElement(children: .combine)
   }
   func answer(compact: Bool) -> some View {
