@@ -99,25 +99,6 @@ struct Guide: View {
         Text("Switch birds on or off at any time. Your ratings stay saved.").font(.callout)
       }.padding(13).background(pine.opacity(0.07), in: RoundedRectangle(cornerRadius: 13))
       ScrollView {
-        if !collection.flags.isEmpty {
-          VStack(alignment: .leading, spacing: 7) {
-            Label("Flagged recordings", systemImage: "flag.fill").font(.headline).foregroundStyle(
-              rust)
-            Text("These clips stay out of practice. Restore one to hear it again.").font(.callout)
-            ForEach(flock) { b in
-              ForEach(collection.excluded(for: b), id: \.self) { url in
-                HStack {
-                  Text(b.name)
-                  Text(url == b.audio ? "Starter" : url.deletingPathExtension().lastPathComponent)
-                    .font(.caption)
-                  Spacer()
-                  Button("Restore") { collection.mark(url, flagged: false) }.disabled(
-                    collection.busy)
-                }
-              }
-            }
-          }.padding(12).background(rust.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
-        }
         VStack(spacing: 0) {
           ForEach(flock) { b in
             HStack(alignment: .top, spacing: 12) {
@@ -169,6 +150,28 @@ struct Guide: View {
       ) {
         DownloadPanel(collection: collection)
       }.tint(pine)
+      if !collection.flags.isEmpty {
+        DisclosureGroup("Flagged recordings  ·  \(collection.flags.count)") {
+          ScrollView {
+            VStack(alignment: .leading, spacing: 7) {
+              Text("Restore a recording to hear it in practice again.").font(.callout)
+              ForEach(flock) { b in
+                ForEach(collection.excluded(for: b), id: \.self) { url in
+                  HStack {
+                    Text(b.name)
+                    Text(url == b.audio ? "Starter" : url.deletingPathExtension().lastPathComponent)
+                      .font(.caption)
+                    Spacer()
+                    Button("Restore") { collection.mark(url, flagged: false) }.disabled(
+                      collection.busy)
+                  }
+                }
+              }
+            }.padding(10)
+          }.frame(maxHeight: min(136, 48 + CGFloat(collection.flags.count) * 30))
+            .background(pine.opacity(0.05), in: RoundedRectangle(cornerRadius: 12))
+        }.tint(pine)
+      }
     }.padding(24).frame(width: 584, height: 630).background(paper).foregroundStyle(pine)
       .preferredColorScheme(.light)
   }
