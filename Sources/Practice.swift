@@ -3,8 +3,6 @@ import SwiftUI
 
 struct Practice: View {
   @ObservedObject var game: Session
-  let grades = ["Easy", "Medium", "Hard"]
-  let colors = [pine, Color(red: 0.87, green: 0.69, blue: 0.34), rust]
   func title(_ t: String) -> some View {
     Text(t).font(.system(size: 32, weight: .medium, design: .serif))
   }
@@ -131,18 +129,13 @@ struct Practice: View {
       controls
       Spacer(minLength: 0)
       if game.answeredInChoice {
-        tag("How did that feel?")
-        HStack {
-          ForEach(0..<3) { i in
-            Button(grades[i]) { game.rate(i) }.buttonStyle(
-              Key(fill: colors[i], ink: i == 1 ? pine : .white))
-          }
-        }
+        Button("Next") { game.advanceChoice() }.buttonStyle(Key()).keyboardShortcut(
+          .return, modifiers: [])
       } else {
         tag("Did you recognize it?")
         HStack {
-          Button("Got it") { game.rate(0) }.buttonStyle(Key())
-          Button("Missed") { game.rate(2) }.buttonStyle(Key(fill: rust))
+          Button("Got it") { game.recall(gotIt: true) }.buttonStyle(Key())
+          Button("Missed") { game.recall(gotIt: false) }.buttonStyle(Key(fill: rust))
         }
       }
     }

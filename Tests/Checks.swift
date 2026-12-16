@@ -12,6 +12,16 @@ private struct FakeSongs: SongProvider {
 
 @main struct Test {
   @MainActor static func main() async throws {
+    var queue = ReviewSchedule()
+    queue.record(0, correct: false)
+    for _ in 0..<9 { queue.record(0, correct: true) }
+    assert(queue.birds[0]?.misses == 1)
+    queue.record(0, correct: true)
+    assert(queue.birds[0]?.recent.count == 10 && queue.birds[0]?.misses == 0)
+    for _ in 0..<10 { queue.record(1, correct: false) }
+    assert(queue.birds[1]?.misses == 10 && queue.priority(1) == 0)
+    for i in 2...4 { queue.record(i, correct: true) }
+    assert(queue.priority(1) > queue.priority(0))
     let testPrefs = UserDefaults(suiteName: "test." + UUID().uuidString)!
     let logURL = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: logURL) }
@@ -84,7 +94,8 @@ private struct FakeSongs: SongProvider {
     g.collection.tracks = []
     g.active = starters
     g.start()
-    g.rate(1, save: false)
+    g.shown = true
+    g.recall(gotIt: true, autoplay: false)
     let add = Set(g.upcoming.map(\.id))
     assert(add == [5, 7])
     g.change(starters.union(add), prefs: testPrefs)
@@ -138,21 +149,35 @@ private struct FakeSongs: SongProvider {
     g.setMode(.recall)
     let restored = Session(prefs: testPrefs, logURL: logURL)
     restored.openProfile()
+    assert(restored.schedule.turn == g.schedule.turn)
+    let freshPrefs = UserDefaults(suiteName: "test." + UUID().uuidString)!
+    freshPrefs.set(try JSONEncoder().encode([0: ["visits": 75]]), forKey: "memory")
+    let migrated = Session(prefs: freshPrefs, logURL: logURL)
+    assert(migrated.history[0]?.visits == 75)
+    for b in flock {
+      let recorded = restored.attempts.filter { $0.species == b.id }.map(\.correct)
+      assert((migrated.history[b.id]?.recent ?? []) == Array(recorded.suffix(10)))
+    }
     let score = Score(restored.attempts)
     assert(score.total == 4 * flock.count && score.right == 2 * flock.count)
     assert(restored.attempts.filter { $0.choice == nil }.count == 2 * flock.count)
     g.start()
     g.hint = true
     g.choose(g.bird)
-    g.rate(0, save: false)
+    g.recall(gotIt: true, autoplay: false)
     g.shown = true
-    g.rate(2, save: false)
+    g.recall(gotIt: false, autoplay: false)
     assert(g.recallCount == [1, 1] && g.total == 2 && g.multipleTotal == 0)
     g.setMode(.multipleChoice)
     g.prepareChoices(omitAnswer: true)
+    let originalTurn = g.schedule.turn
+    let answered = g.bird.id
     g.choose(nil)
     g.choose(nil)
-    g.rate(2, save: false)
+    assert(g.schedule.turn == originalTurn + 1 && g.history[answered]?.recent.last == true)
+    g.advanceChoice(autoplay: false)
+    g.advanceChoice(autoplay: false)
+    assert(g.schedule.turn == originalTurn + 1)
     g.openProfile()
     assert(g.roundCorrect == 1 && g.total == 3 && g.multipleTotal == 1)
     assert(g.attempts.count == score.total + 1 && g.attempts.last!.correct)
@@ -178,12 +203,23 @@ private struct FakeSongs: SongProvider {
             && Set(g.choices.map(\.id)).isSubset(of: g.active)
             && g.choices.contains { $0.id == g.bird.id })
         assert(!g.shown && !g.hint && g.total == n)
-        g.rate(Int.random(in: 0...2), save: false)
+        g.shown = true
+        g.recall(gotIt: Bool.random(), autoplay: false)
       }
       assert(g.total == 10)
     }
+    g.start()
+    g.setMode(.multipleChoice)
+    let beforeRound = g.schedule.turn
+    for i in 0..<10 {
+      g.prepareChoices(omitAnswer: i % 2 == 0)
+      g.choose(nil)
+      assert(g.shown && g.total == i)
+      g.advanceChoice(autoplay: false)
+    }
+    assert(g.total == 10 && g.roundCorrect == 5 && g.schedule.turn == beforeRound + 10)
     print(
-      "Passed profile history, recall ratings, both modes, flags, replacement, rotation, bird selection, assets and 100 practice rounds."
+      "Passed rolling review windows, automatic scoring, profile history, recall ratings, both modes, flags, replacement, rotation, bird selection, assets and 100 practice rounds."
     )
   }
 }

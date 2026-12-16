@@ -7,14 +7,51 @@ enum PlayMode: String, CaseIterable {
 }
 
 struct Memory: Codable {
-  var due = Date.distantPast
-  var interval = 0.0
   var visits = 0
-  mutating func rate(_ grade: Int) {
+  private(set) var recent: [Bool] = []
+  private(set) var lastTurn = 0
+  var misses: Int { recent.filter { !$0 }.count }
+  mutating func record(correct: Bool, turn: Int) {
     visits += 1
-    interval =
-      grade == 2 ? 600 : grade == 1 ? max(86400, interval * 1.5) : max(259200, interval * 2.5)
-    due = Date().addingTimeInterval(interval)
+    recent = Array((recent + [correct]).suffix(10))
+    lastTurn = turn
+  }
+}
+
+struct ReviewSchedule: Codable {
+  var turn = 0
+  var birds: [Int: Memory] = [:]
+
+  mutating func record(_ id: Int, correct: Bool) {
+    turn += 1
+    birds[id, default: Memory()].record(correct: correct, turn: turn)
+  }
+
+  // Weight elapsed questions by the number of misses in each bird's own window.
+  // A bird with no misses still gains priority as it waits.
+  func priority(_ id: Int) -> Int {
+    guard let memory = birds[id], !memory.recent.isEmpty else { return Int.max }
+    return (turn - memory.lastTurn) * (2 + memory.misses)
+  }
+
+  static func load(_ prefs: UserDefaults, log: GuessLog) throws -> Self {
+    let decoder = JSONDecoder()
+    if let data = prefs.data(forKey: "reviewSchedule") {
+      return try decoder.decode(Self.self, from: data)
+    }
+    var schedule = Self()
+    for answer in try log.read() { schedule.record(answer.species, correct: answer.correct) }
+    // Earlier difficulty ratings don't indicate correctness. Keep only their review counts.
+    struct Legacy: Decodable { let visits: Int }
+    if let data = prefs.data(forKey: "memory"),
+      let old = try? decoder.decode([Int: Legacy].self, from: data)
+    {
+      for (id, record) in old {
+        let visits = max(record.visits, schedule.birds[id]?.visits ?? 0)
+        schedule.birds[id, default: Memory()].visits = visits
+      }
+    }
+    return schedule
   }
 }
 let starters = Set(flock.prefix(5).map(\.id))
@@ -24,9 +61,8 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
   return available.isEmpty ? starters : available
 }
 @MainActor final class Session: ObservableObject {
-  @Published var history =
-    (try? JSONDecoder().decode(
-      [Int: Memory].self, from: UserDefaults.standard.data(forKey: "memory") ?? Data())) ?? [:]
+  @Published private(set) var schedule = ReviewSchedule()
+  var history: [Int: Memory] { schedule.birds }
   private let log: GuessLog
   @Published var profile = false
   @Published var section = ProfileSection.bird
@@ -34,7 +70,7 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
   @Published private(set) var logError = false
   @Published private(set) var recallCount = [0, 0]
   @Published private(set) var roundCorrect = 0
-  var multipleTotal: Int { count.reduce(0, +) }
+  @Published private(set) var multipleTotal = 0
   func openProfile() {
     stop()
     do { attempts = try log.read() } catch { logError = true }
@@ -78,6 +114,7 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
     }
     answeredInChoice = mode == .multipleChoice
     if answeredInChoice {
+      recordResult(correct)
       let entry = Attempt(species: bird.id, choice: choice?.id, correct: correct)
       do { try log.append(entry) } catch { logError = true }
     }
@@ -89,7 +126,6 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
   private(set) var answeredInChoice = false
   @Published var playing = false
   @Published var tried = false
-  @Published var count = [0, 0, 0]
   @Published var guess: String?
   @Published var showImports = false
   @Published var active = loadBirds()
@@ -111,8 +147,14 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
       start()
       return
     }
+    if answeredInChoice {
+      // A submitted answer belongs to the current round even when the group changes.
+      if !added.isEmpty || !active.contains(bird.id) {
+        advanceChoice(autoplay: false, prefer: added)
+      }
+      return
+    }
     if !added.isEmpty || !active.contains(bird.id) {
-      if !ids.isEmpty { ids.removeLast() }
       next(prefer: added)
     } else {
       prepareChoices()
@@ -127,6 +169,7 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
     preferences = prefs
     mode = PlayMode(rawValue: prefs.string(forKey: "playMode") ?? "") ?? .recall
     collection = CollectionModel(prefs: prefs)
+    do { schedule = try ReviewSchedule.load(prefs, log: log) } catch { logError = true }
   }
   @Published var selected: URL?
   @Published var justFlagged: URL?
@@ -164,8 +207,6 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
   var player: AVAudioPlayer?
   var timer: Timer?
   var token = UUID()
-  var ids: [Int] = []
-  var retry: [Int: Int] = [:]
   func stop() {
     timer?.invalidate()
     player?.stop()
@@ -208,9 +249,7 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
     } catch { self.error = true }
   }
   func start() {
-    ids = []
-    retry = [:]
-    count = [0, 0, 0]
+    multipleTotal = 0
     recallCount = [0, 0]
     roundCorrect = 0
     next()
@@ -229,30 +268,32 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
     let group = flock.filter { active.contains($0.id) }
     let playable = group.filter { !collection.songs(for: $0).isEmpty }
     let pool = playable.isEmpty ? group : playable
-    let candidates = pool.shuffled().filter { !ids.suffix(min(2, pool.count - 1)).contains($0.id) }
-    func score(_ b: Bird) -> Double {
-      if let r = retry[b.id], r <= total { return -1e12 }
-      let due = history[b.id]?.due.timeIntervalSinceNow ?? -1e10
-      return due
-    }
     bird =
-      pool.filter { prefer.contains($0.id) }.randomElement() ?? candidates.min {
-        score($0) < score($1)
-      }!
-    ids.append(bird.id)
+      pool.filter { prefer.contains($0.id) }.randomElement()
+      ?? pool.shuffled().max { schedule.priority($0.id) < schedule.priority($1.id) }!
     prepareChoices()
   }
-  func rate(_ grade: Int, save: Bool = true) {
-    history[bird.id, default: Memory()].rate(grade)
-    if save { UserDefaults.standard.set(try? JSONEncoder().encode(history), forKey: "memory") }
-    retry[bird.id] = grade == 2 ? total + 3 : nil
-    if answeredInChoice {
-      count[grade] += 1
-      if correct { roundCorrect += 1 }
-    } else {
-      recallCount[grade == 2 ? 1 : 0] += 1
+
+  private func recordResult(_ correct: Bool) {
+    schedule.record(bird.id, correct: correct)
+    do { preferences.set(try JSONEncoder().encode(schedule), forKey: "reviewSchedule") } catch {
+      logError = true
     }
+  }
+
+  func advanceChoice(autoplay: Bool = true, prefer: Set<Int> = []) {
+    guard shown, answeredInChoice, total < 10 else { return }
+    multipleTotal += 1
+    if correct { roundCorrect += 1 }
+    next(prefer: prefer)
+    if autoplay && total < 10 { play() }
+  }
+
+  func recall(gotIt: Bool, autoplay: Bool = true) {
+    guard shown, !answeredInChoice, total < 10 else { return }
+    recordResult(gotIt)
+    recallCount[gotIt ? 0 : 1] += 1
     next()
-    if save && total < 10 { play() }
+    if autoplay && total < 10 { play() }
   }
 }

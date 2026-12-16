@@ -159,7 +159,7 @@ struct Profile: View {
         }.id(game.section)
       }
       Text(
-        "Each multiple-choice answer counts once, including “None of the above.” Recall and difficulty ratings are excluded."
+        "Each multiple-choice answer counts once, including “None of the above.” Recall affects review timing only."
       ).font(.callout).foregroundStyle(pine.opacity(0.8)).fixedSize(
         horizontal: false, vertical: true)
     }.padding(24).frame(width: 584, height: 610).background(paper).foregroundStyle(pine)

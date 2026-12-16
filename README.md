@@ -9,11 +9,17 @@ Use the switch at the top of the window. The app remembers your choice.
 - **Recall** hides the options until you choose **Hint**. You can also use **Reveal** without guessing.
 - **Multiple choice** shows four species and **None of the above** immediately. About one in five questions omit the singing bird from the four names. Small practice groups draw extra names from the Field guide. Only selected birds supply the audio.
 
-After Reveal, choose **Got it** or **Missed** in Recall. A missed bird comes back sooner. Multiple choice keeps **Easy**, **Medium**, and **Hard** for scheduling reviews. Switch modes before answering to keep the current recording and round progress.
+After Reveal, choose **Got it** or **Missed** in Recall. Multiple choice scores each answer immediately. Select **Next** or press Return to continue. Switch modes before answering to keep the current recording and round progress.
+
+## Review timing
+
+Dawn Chorus remembers up to ten answered questions for each bird across both modes. Each wrong choice or **Missed** increases the priority of that bird. With fewer than ten attempts, it uses the available results. Replays, flags and unanswered questions do not count.
+
+New birds get a first turn. After that, priority is the number of questions answered since that bird was last reviewed multiplied by two plus its recent miss count, or `waiting × (2 + misses)`. Ties are random. The schedule persists across rounds and restarts. Version 1.6 imports existing multiple-choice answers and retains earlier review counts. Older Recall outcomes were not stored individually.
 
 ## Your progress
 
-Click the profile icon beside Field guide to see overall multiple-choice accuracy, your current streak, results by bird or day, and a dated list of guesses. Each submitted multiple-choice answer counts immediately, including **None of the above**. The bird breakdown uses the actual singing species. Recall answers and difficulty ratings do not affect accuracy.
+Click the profile icon beside Field guide to see overall multiple-choice accuracy, your current streak, results by bird or day, and a dated list of guesses. Each submitted multiple-choice answer counts immediately, including **None of the above**. The bird breakdown uses the actual singing species. Recall answers do not affect multiple-choice accuracy.
 
 History starts with version 1.5. The app stores each guess locally in `~/Library/Application Support/Dawn Chorus/Guesses.jsonl`. Earlier versions stored review counts and scheduling data only.
 
