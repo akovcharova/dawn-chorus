@@ -14,21 +14,24 @@ struct Practice: View {
   var controls: some View {
     HStack(spacing: 20) {
       playButton
-      if game.justFlagged != nil {
-        Button {
-          game.undoFlag()
-        } label: {
-          Label("Undo flag", systemImage: "arrow.uturn.backward")
-        }.buttonStyle(.plain).foregroundStyle(rust).help("Restore the recording you just flagged")
-      } else if game.selected != nil {
-        Button {
-          game.flagCurrent()
-        } label: {
-          Label("Flag for replacement", systemImage: "flag")
-        }.buttonStyle(.plain).foregroundStyle(rust).help(
-          "Stop and exclude just this recording. Find replacements in Field guide.")
-      }
+      flagButton
       Spacer(minLength: 0)
+    }
+  }
+  @ViewBuilder var flagButton: some View {
+    if game.justFlagged != nil {
+      Button {
+        game.undoFlag()
+      } label: {
+        Label("Undo flag", systemImage: "arrow.uturn.backward")
+      }.buttonStyle(.plain).foregroundStyle(rust).help("Restore the recording you just flagged")
+    } else if game.selected != nil {
+      Button {
+        game.flagCurrent()
+      } label: {
+        Label("Flag for replacement", systemImage: "flag")
+      }.buttonStyle(.plain).foregroundStyle(rust).help(
+        "Stop and exclude just this recording. Find replacements in Field guide.")
     }
   }
   @ViewBuilder var playButton: some View {
@@ -88,10 +91,12 @@ struct Practice: View {
     }.clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
   }
   var listen: some View {
-    VStack(alignment: .leading, spacing: 18) {
+    VStack(spacing: 18) {
       Spacer(minLength: 0)
       title("Who’s singing?")
-      controls
+      playButton
+        .padding(.bottom, 34)
+        .overlay(alignment: .bottom) { flagButton.frame(height: 22) }
       if game.mode == .recall && game.hint && game.active.count == 1 {
         Text(game.bird.phrase).font(.title3).foregroundStyle(rust)
       } else if game.showChoices {
