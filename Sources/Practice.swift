@@ -286,14 +286,10 @@ struct Practice: View {
           }.frame(width: panelWidth, height: area.size.height)
         }
       }
-    }.padding(30).frame(
-      minWidth: 920, idealWidth: PracticeSize.target.width, minHeight: 640,
-      idealHeight: PracticeSize.target.height
-    )
-    .background(paper).foregroundStyle(pine)
-    .sheet(isPresented: $game.profile) { Profile(game: game) }
-    .sheet(isPresented: $game.library, onDismiss: { game.finishEditing() }) {
-      Guide(game: game, collection: game.collection)
-    }.alert("Couldn’t play this recording", isPresented: $game.error) { Button("OK") {} }
+    }.padding(30).frame(minWidth: 920, minHeight: 640).background(paper).foregroundStyle(pine)
+      .sheet(isPresented: $game.profile) { Profile(game: game) }
+      .sheet(isPresented: $game.library, onDismiss: { game.finishEditing() }) {
+        Guide(game: game, collection: game.collection)
+      }.alert("Couldn’t play this recording", isPresented: $game.error) { Button("OK") {} }
   }
 }

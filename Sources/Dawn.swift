@@ -4,8 +4,8 @@ import SwiftUI
 @main struct Dawn: App {
   @StateObject var game = Session()
   var body: some Scene {
-    Window("Dawn Chorus", id: "practice") {
-      Practice(game: game).background(PracticeWindow()).preferredColorScheme(.light).onAppear {
+    Window("Dawn Chorus", id: "birdPractice") {
+      Practice(game: game).preferredColorScheme(.light).onAppear {
         NSApp.setActivationPolicy(.regular)
         game.start()
         game.showImports =
@@ -14,10 +14,9 @@ import SwiftUI
         game.library = game.showImports || CommandLine.arguments.contains("--guide")
         NSApp.activate(ignoringOtherApps: true)
       }.onDisappear { game.stop() }
-    }.defaultSize(width: PracticeSize.target.width, height: PracticeSize.target.height)
-      .windowResizability(
-        .contentMinSize
-      ).windowStyle(
-        .hiddenTitleBar)
+    }
+    .defaultSize(width: 1496, height: 939)
+    .windowResizability(.contentMinSize)
+    .windowStyle(.hiddenTitleBar)
   }
 }
