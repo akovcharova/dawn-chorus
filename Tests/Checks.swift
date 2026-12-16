@@ -19,6 +19,9 @@ private struct FakeSongs: SongProvider {
       separator: " "
     ).map(String.init)
     assert(flock.map(\.code) == expected)
+    let species = "norcar amerob moudov bkcchi whtspa carwre eastow sonspa houfin balori woothr chispa reevir"
+      .split(separator: " ")
+    assert(flock.map { $0.eBirdURL.absoluteString } == species.map { "https://ebird.org/species/" + $0 })
     for b in flock {
       for value in [
         b.code.lowercased(), b.name.uppercased(), b.name.replacingOccurrences(of: "-", with: " "),

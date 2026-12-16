@@ -137,7 +137,16 @@ struct Practice: View {
         Text(game.correct ? "Correct!" : "Incorrect · You guessed \(guess)").font(.headline)
           .foregroundStyle(rust)
       }
-      title(game.bird.name)
+      HStack(spacing: 5) {
+        title(game.bird.name)
+        Link(destination: game.bird.eBirdURL) {
+          Image(systemName: "info.circle").font(.system(size: 18, weight: .medium))
+            .foregroundStyle(pine).frame(width: 28, height: 28).contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .help("View \(game.bird.name) on eBird")
+        .accessibilityLabel("View \(game.bird.name) on eBird")
+      }
       HStack {
         Text(game.bird.code).font(.system(.body, design: .monospaced).bold()).foregroundStyle(rust)
         Text(game.bird.latin).italic()

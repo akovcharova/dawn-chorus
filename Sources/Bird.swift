@@ -4,6 +4,7 @@ import SwiftUI
 let root = Bundle.main.resourceURL!
 struct Bird: Codable, Identifiable {
   var id: Int, name: String, latin: String, note: String, phrase: String, credits: String
+  let eBirdURL: URL
   var photoURL: URL { root.appendingPathComponent("\(id).jpg") }
   var photo: Image {
     if let image = NSImage(contentsOf: photoURL) {
