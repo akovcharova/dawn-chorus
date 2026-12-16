@@ -1,6 +1,11 @@
 import AVFoundation
 import SwiftUI
 
+enum PlayMode: String, CaseIterable {
+  case recall = "Recall"
+  case multipleChoice = "Multiple choice"
+}
+
 struct Memory: Codable {
   var due = Date.distantPast
   var interval = 0.0
@@ -22,7 +27,44 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
   @Published var history =
     (try? JSONDecoder().decode(
       [Int: Memory].self, from: UserDefaults.standard.data(forKey: "memory") ?? Data())) ?? [:]
-  @Published var choices: [Bird] = []
+  private let preferences: UserDefaults
+  @Published private(set) var mode: PlayMode
+  @Published private var recallChoices: [Bird] = []
+  @Published private var multipleChoices: [Bird] = []
+  var choices: [Bird] { mode == .recall ? recallChoices : multipleChoices }
+  var showChoices: Bool { mode == .multipleChoice || hint }
+  @Published private(set) var correct = false
+
+  func setMode(_ newMode: PlayMode) {
+    guard mode != newMode else { return }
+    hint = false
+    mode = newMode
+    preferences.set(newMode.rawValue, forKey: "playMode")
+  }
+
+  // Keep both lists stable when switching modes or replaying the same question.
+  func prepareChoices(omitAnswer: Bool = Int.random(in: 0..<5) == 0) {
+    let others = flock.filter { active.contains($0.id) && $0.id != bird.id }.shuffled()
+    recallChoices = ([bird] + others.prefix(3)).shuffled()
+    let outsideGroup = flock.filter { !active.contains($0.id) && $0.id != bird.id }.shuffled()
+    let candidates = others + outsideGroup
+    multipleChoices = ((omitAnswer ? [] : [bird]) + candidates.prefix(omitAnswer ? 4 : 3))
+      .shuffled()
+  }
+
+  func choose(_ choice: Bird?) {
+    guard !shown, showChoices, total < 10 else { return }
+    if let choice {
+      guard choices.contains(where: { $0.id == choice.id }) else { return }
+      guess = choice.name
+      correct = choice.id == bird.id
+    } else {
+      guard mode == .multipleChoice else { return }
+      guess = "None of the above"
+      correct = !choices.contains(where: { $0.id == bird.id })
+    }
+    shown = true
+  }
   @Published var bird = flock[0]
   @Published var hint = false
   @Published var shown = false
@@ -54,18 +96,16 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
       if !ids.isEmpty { ids.removeLast() }
       next(prefer: added)
     } else {
-      choices = options(for: bird)
+      prepareChoices()
     }
-  }
-  func options(for current: Bird) -> [Bird] {
-    let others = flock.filter { active.contains($0.id) && $0.id != current.id }
-    return ([current] + Array(others.shuffled().prefix(3))).shuffled()
   }
   @Published var library = false
   @Published var error = false
   var total: Int { count.reduce(0, +) }
   let collection: CollectionModel
   init(prefs: UserDefaults = .standard) {
+    preferences = prefs
+    mode = PlayMode(rawValue: prefs.string(forKey: "playMode") ?? "") ?? .recall
     collection = CollectionModel(prefs: prefs)
   }
   @Published var selected: URL?
@@ -161,6 +201,7 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
     hint = false
     tried = false
     guess = nil
+    correct = false
     guard total < 10 else { return }
     let group = flock.filter { active.contains($0.id) }
     let playable = group.filter { !collection.songs(for: $0).isEmpty }
@@ -176,7 +217,7 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
         score($0) < score($1)
       }!
     ids.append(bird.id)
-    choices = options(for: bird)
+    prepareChoices()
   }
   func rate(_ grade: Int, save: Bool = true) {
     history[bird.id, default: Memory()].rate(grade)

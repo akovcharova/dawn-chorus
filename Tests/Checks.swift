@@ -95,6 +95,42 @@ private struct FakeSongs: SongProvider {
     g.finishEditing()
     assert(loadBirds(testPrefs) == [7, 12, 13])
     assert(g.choices.count == 3 && g.active.contains(g.bird.id))
+    assert(g.mode == .recall)
+    for size in 1...flock.count {
+      g.active = Set(flock.prefix(size).map(\.id))
+      for omit in [true, false] {
+        g.start()
+        g.prepareChoices(omitAnswer: omit)
+        let id = g.bird.id
+        assert(!g.showChoices && g.active.contains(id))
+        g.hint = true
+        assert(g.showChoices && g.choices.contains { $0.id == id })
+        g.choose(nil)
+        assert(!g.shown)
+        g.setMode(.multipleChoice)
+        let names = g.choices.map(\.id)
+        assert(g.showChoices && names.count == 4 && Set(names).count == 4)
+        assert(names.contains(id) != omit)
+        if size >= 5 { assert(Set(names).isSubset(of: g.active)) }
+        g.setMode(.recall)
+        assert(!g.showChoices)
+        g.setMode(.multipleChoice)
+        assert(g.choices.map(\.id) == names && g.bird.id == id)
+        g.choose(nil)
+        assert(g.shown && g.correct == omit && g.total == 0)
+        g.setMode(.recall)
+        assert(g.correct == omit && g.shown)
+        g.setMode(.multipleChoice)
+        g.start()
+        g.prepareChoices(omitAnswer: omit)
+        g.choose(omit ? g.choices.first! : g.bird)
+        assert(g.shown && g.correct != omit)
+        g.setMode(.recall)
+      }
+    }
+    g.setMode(.multipleChoice)
+    assert(Session(prefs: testPrefs).mode == .multipleChoice)
+    g.setMode(.recall)
     g.active = starters
     for bird in flock {
       if FileManager.default.fileExists(atPath: bird.photoURL.path) {
@@ -119,6 +155,8 @@ private struct FakeSongs: SongProvider {
       }
       assert(g.total == 10)
     }
-    print("Passed flags, replacement, rotation, bird selection, assets and 100 practice rounds.")
+    print(
+      "Passed both modes, flags, replacement, rotation, bird selection, assets and 100 practice rounds."
+    )
   }
 }

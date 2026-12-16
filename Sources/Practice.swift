@@ -49,19 +49,35 @@ struct Practice: View {
         systemImage: game.playing ? "stop.fill" : "play.fill")
     }.buttonStyle(Key()).frame(width: 170).keyboardShortcut(.space, modifiers: [])
   }
+  var modeSwitch: some View {
+    HStack(spacing: 2) {
+      ForEach(PlayMode.allCases, id: \.self) { mode in
+        Button {
+          game.setMode(mode)
+        } label: {
+          Text(mode.rawValue).font(.system(size: 13, weight: .medium))
+            .padding(.horizontal, 10).padding(.vertical, 7)
+            .foregroundStyle(game.mode == mode ? Color.white : pine)
+            .background(game.mode == mode ? pine : Color.clear, in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(game.mode == mode ? .isSelected : [])
+      }
+    }.padding(3).background(pine.opacity(0.08), in: Capsule())
+  }
   var listen: some View {
     VStack(spacing: 18) {
-      Hills().frame(height: 202).clipShape(RoundedRectangle(cornerRadius: 22))
+      Hills().frame(height: 202).clipShape(
+        RoundedRectangle(cornerRadius: 22))
       title("Who’s singing?")
       controls
-      if game.hint && game.active.count == 1 {
+      if game.mode == .recall && game.hint && game.active.count == 1 {
         Text(game.bird.phrase).font(.title3).foregroundStyle(rust)
-      } else if game.hint {
+      } else if game.showChoices {
         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
           ForEach(game.choices) { b in
             Button(b.name) {
-              game.guess = b.name
-              game.shown = true
+              game.choose(b)
             }
             .buttonStyle(Key(fill: pine.opacity(0.08), ink: pine))
           }
@@ -72,16 +88,21 @@ struct Practice: View {
       }
       Spacer(minLength: 0)
       HStack(spacing: 12) {
-        if !game.hint {
-          Button {
-            game.hint = true
-          } label: {
-            Label("Hint", systemImage: "lightbulb")
+        if game.mode == .multipleChoice {
+          Button("None of the above") { game.choose(nil) }
+            .buttonStyle(Key(fill: pine.opacity(0.08), ink: pine))
+        } else {
+          if !game.hint {
+            Button {
+              game.hint = true
+            } label: {
+              Label("Hint", systemImage: "lightbulb")
+            }
+            .buttonStyle(Key(fill: pine.opacity(0.09), ink: pine))
           }
-          .buttonStyle(Key(fill: pine.opacity(0.09), ink: pine))
+          Button("Reveal") { game.shown = true }.buttonStyle(Key(fill: rust)).keyboardShortcut(
+            .return, modifiers: [])
         }
-        Button("Reveal") { game.shown = true }.buttonStyle(Key(fill: rust)).keyboardShortcut(
-          .return, modifiers: [])
       }
     }
   }
@@ -93,7 +114,7 @@ struct Practice: View {
         game.bird.photo.resizable().scaledToFit().frame(height: 224)
       }.frame(width: 570, height: 224).clipShape(RoundedRectangle(cornerRadius: 22))
       if let guess = game.guess {
-        Text(guess == game.bird.name ? "Correct!" : "You chose \(guess)").font(.headline)
+        Text(game.correct ? "Correct!" : "You chose \(guess)").font(.headline)
           .foregroundStyle(rust)
       }
       title(game.bird.name)
@@ -142,6 +163,8 @@ struct Practice: View {
       HStack {
         Image(systemName: "sun.horizon.fill").font(.title).foregroundStyle(rust)
         Text("Dawn Chorus").font(.system(size: 23, weight: .semibold, design: .serif))
+        Spacer()
+        modeSwitch
         Spacer()
         Button {
           game.stop()
