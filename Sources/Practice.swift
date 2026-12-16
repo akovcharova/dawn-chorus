@@ -5,32 +5,30 @@ struct Practice: View {
   @ObservedObject var game: Session
   @FocusState private var typing: Bool
   func title(_ t: String) -> some View {
-    Text(t).font(.system(size: 32, weight: .medium, design: .serif))
+    Text(t).font(.system(size: 36, weight: .medium, design: .serif)).lineLimit(1)
+      .minimumScaleFactor(0.72)
   }
   func tag(_ t: String) -> some View {
     Text(t.uppercased()).tracking(1.8).font(.system(size: 11, weight: .bold))
   }
   var controls: some View {
-    ZStack {
+    HStack(spacing: 20) {
       playButton
-      HStack {
-        Spacer().frame(width: 379)
-        if game.justFlagged != nil {
-          Button {
-            game.undoFlag()
-          } label: {
-            Label("Undo flag", systemImage: "arrow.uturn.backward")
-          }.buttonStyle(.plain).foregroundStyle(rust).help("Restore the recording you just flagged")
-        } else if game.selected != nil {
-          Button {
-            game.flagCurrent()
-          } label: {
-            Label("Flag for replacement", systemImage: "flag")
-          }.buttonStyle(.plain).foregroundStyle(rust).help(
-            "Stop and exclude just this recording. Find replacements in Field guide.")
-        }
-        Spacer(minLength: 0)
-      }.frame(width: 570)
+      if game.justFlagged != nil {
+        Button {
+          game.undoFlag()
+        } label: {
+          Label("Undo flag", systemImage: "arrow.uturn.backward")
+        }.buttonStyle(.plain).foregroundStyle(rust).help("Restore the recording you just flagged")
+      } else if game.selected != nil {
+        Button {
+          game.flagCurrent()
+        } label: {
+          Label("Flag for replacement", systemImage: "flag")
+        }.buttonStyle(.plain).foregroundStyle(rust).help(
+          "Stop and exclude just this recording. Find replacements in Field guide.")
+      }
+      Spacer(minLength: 0)
     }
   }
   @ViewBuilder var playButton: some View {
@@ -72,10 +70,26 @@ struct Practice: View {
       }
     }.padding(3).background(pine.opacity(0.08), in: Capsule())
   }
+  var picture: some View {
+    GeometryReader { frame in
+      if game.shown && game.total < 10 {
+        let photo = game.bird.photo
+        ZStack {
+          photo.resizable().scaledToFill()
+            .frame(width: frame.size.width, height: frame.size.height)
+            .clipped().blur(radius: 30).overlay(pine.opacity(0.32)).accessibilityHidden(true)
+          photo.resizable().scaledToFit()
+            .frame(width: frame.size.width, height: frame.size.height)
+            .accessibilityLabel(game.bird.name)
+        }
+      } else {
+        Hills().accessibilityHidden(true)
+      }
+    }.clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+  }
   var listen: some View {
-    VStack(spacing: 18) {
-      Hills().frame(height: game.mode == .recall && game.hint ? 160 : 202).clipShape(
-        RoundedRectangle(cornerRadius: 22))
+    VStack(alignment: .leading, spacing: 18) {
+      Spacer(minLength: 0)
       title("Who’s singing?")
       controls
       if game.mode == .recall && game.hint && game.active.count == 1 {
@@ -93,7 +107,6 @@ struct Practice: View {
         Text("Enter a four-letter code or the full bird name.").foregroundStyle(pine.opacity(0.78))
           .font(.system(size: 15))
       }
-      Spacer(minLength: 0)
       if game.unknownGuess {
         Text("Unknown code or name. Try again or use Hint.").foregroundStyle(rust).font(.callout)
       }
@@ -102,40 +115,44 @@ struct Practice: View {
           Button("None of the above") { game.choose(nil) }
             .buttonStyle(Key(fill: pine.opacity(0.08), ink: pine))
         } else {
-          Button {
-            game.hint.toggle()
-          } label: {
-            Label(game.hint ? "Hide" : "Hint", systemImage: "lightbulb")
-          }.buttonStyle(Key(fill: pine.opacity(0.09), ink: pine)).frame(width: 105)
-          TextField("Code or full name", text: $game.input)
-            .textFieldStyle(.plain).font(.system(size: 16))
-            .focused($typing).autocorrectionDisabled()
-            .onSubmit { game.submitRecall() }
-            .onAppear { typing = true }
-            .padding(.horizontal, 14).frame(height: 46)
-            .background(.white, in: RoundedRectangle(cornerRadius: 13))
-            .overlay(
-              RoundedRectangle(cornerRadius: 13).stroke(
-                game.unknownGuess ? rust : pine.opacity(typing ? 0.65 : 0.24)))
-          Button("Check") {
-            game.submitRecall()
-            typing = !game.shown
+          VStack(spacing: 12) {
+            TextField("Code or full name", text: $game.input)
+              .textFieldStyle(.plain).font(.system(size: 16))
+              .focused($typing).autocorrectionDisabled()
+              .onSubmit { game.submitRecall() }
+              .onAppear { typing = true }
+              .padding(.horizontal, 14).frame(height: 46)
+              .background(.white, in: RoundedRectangle(cornerRadius: 13))
+              .overlay(
+                RoundedRectangle(cornerRadius: 13).stroke(
+                  game.unknownGuess ? rust : pine.opacity(typing ? 0.65 : 0.24)))
+            HStack(spacing: 12) {
+              Button {
+                game.hint.toggle()
+              } label: {
+                Label(game.hint ? "Hide hint" : "Hint", systemImage: "lightbulb")
+              }.buttonStyle(Key(fill: pine.opacity(0.09), ink: pine))
+              Button("Check") {
+                game.submitRecall()
+                typing = !game.shown
+              }
+              .buttonStyle(Key(fill: rust))
+            }
           }
-          .buttonStyle(Key(fill: rust)).frame(width: 102)
         }
       }
+      Spacer(minLength: 0)
     }
   }
   var answer: some View {
-    VStack(spacing: 8) {
-      ZStack {
-        game.bird.photo.resizable().scaledToFill().frame(width: 570, height: 224)
-          .blur(radius: 20).overlay(pine.opacity(0.4))
-        game.bird.photo.resizable().scaledToFit().frame(height: 224)
-      }.frame(width: 570, height: 224).clipShape(RoundedRectangle(cornerRadius: 22))
+    VStack(alignment: .leading, spacing: 16) {
+      Spacer(minLength: 0)
       if let guess = game.guess {
-        Text(game.correct ? "Correct!" : "Incorrect · You guessed \(guess)").font(.headline)
-          .foregroundStyle(rust)
+        Label(
+          game.correct ? "Correct!" : "Incorrect · You guessed \(guess)",
+          systemImage: game.correct ? "checkmark.circle.fill" : "xmark.circle.fill"
+        ).font(.headline)
+          .foregroundStyle(game.correct ? pine : rust).fixedSize(horizontal: false, vertical: true)
       }
       HStack(spacing: 5) {
         title(game.bird.name)
@@ -151,13 +168,14 @@ struct Practice: View {
         Text(game.bird.code).font(.system(.body, design: .monospaced).bold()).foregroundStyle(rust)
         Text(game.bird.latin).italic()
       }
-      Text("“\(game.bird.phrase)”").font(.system(size: 20, weight: .medium, design: .serif))
+      Divider()
+      Text("“\(game.bird.phrase)”").font(.system(size: 23, weight: .medium, design: .serif))
         .foregroundStyle(rust)
       Text(
         game.selected != nil && game.selected != game.bird.audio
           ? game.bird.note.components(separatedBy: " A chickadee sings")[0].components(
             separatedBy: " Other birds sing")[0] : game.bird.note
-      ).font(.system(size: 15)).multilineTextAlignment(.center).frame(maxWidth: 510).fixedSize(
+      ).font(.system(size: 16)).lineSpacing(3).multilineTextAlignment(.leading).fixedSize(
         horizontal: false, vertical: true)
       controls
       Spacer(minLength: 0)
@@ -174,8 +192,8 @@ struct Practice: View {
     }
   }
   var summary: some View {
-    VStack(spacing: 25) {
-      Hills().frame(height: 200).clipShape(RoundedRectangle(cornerRadius: 22))
+    VStack(alignment: .leading, spacing: 22) {
+      Spacer(minLength: 0)
       title("Ten songs, one round")
       if game.multipleTotal > 0 {
         tag("Multiple choice")
@@ -193,8 +211,8 @@ struct Practice: View {
     }
   }
   var body: some View {
-    VStack(spacing: 18) {
-      HStack {
+    VStack(spacing: 24) {
+      HStack(spacing: 14) {
         Image(systemName: "sun.horizon.fill").font(.title).foregroundStyle(rust)
         Text("Dawn Chorus").font(.system(size: 23, weight: .semibold, design: .serif))
         Spacer()
@@ -213,29 +231,41 @@ struct Practice: View {
             width: 32, height: 32)
         }.buttonStyle(.plain).help("Your progress").accessibilityLabel("Your progress")
       }
-      HStack {
-        Button {
-          game.stop()
-          game.library = true
-        } label: {
-          HStack(spacing: 5) {
-            tag(
-              "Eastern US   /   \(game.active.count) " + (game.active.count == 1 ? "bird" : "birds")
-            )
-            Image(systemName: "slider.horizontal.3").foregroundStyle(rust)
-          }
-        }.buttonStyle(.plain).help("Choose practice birds")
-        Spacer()
-        tag("Song \(min(10,game.total+1)) of 10")
-      }
-      HStack(spacing: 5) {
-        ForEach(0..<10) { i in
-          Capsule().fill(i < game.total ? pine : i == game.total ? rust : pine.opacity(0.13)).frame(
-            height: 4)
+      GeometryReader { area in
+        let gap: CGFloat = area.size.width < 940 ? 26 : 38
+        let panelWidth = min(540, max(425, (area.size.width - gap) * 0.46))
+        HStack(spacing: gap) {
+          picture.frame(width: area.size.width - gap - panelWidth)
+          VStack(spacing: 16) {
+            HStack {
+              Button {
+                game.stop()
+                game.library = true
+              } label: {
+                HStack(spacing: 5) {
+                  tag(
+                    "Eastern US   /   \(game.active.count) "
+                      + (game.active.count == 1 ? "bird" : "birds")
+                  )
+                  Image(systemName: "slider.horizontal.3").foregroundStyle(rust)
+                }
+              }.buttonStyle(.plain).help("Choose practice birds")
+              Spacer()
+              tag("Song \(min(10,game.total+1)) of 10")
+            }
+            HStack(spacing: 5) {
+              ForEach(0..<10) { i in
+                Capsule().fill(i < game.total ? pine : i == game.total ? rust : pine.opacity(0.13))
+                  .frame(
+                    height: 4)
+              }
+            }
+            if game.total == 10 { summary } else if game.shown { answer } else { listen }
+          }.frame(width: panelWidth, height: area.size.height)
         }
       }
-      if game.total == 10 { summary } else if game.shown { answer } else { listen }
-    }.padding(30).frame(width: 630, height: 700).background(paper).foregroundStyle(pine)
+    }.padding(30).frame(minWidth: 920, idealWidth: 1120, minHeight: 640, idealHeight: 740)
+      .background(paper).foregroundStyle(pine)
       .sheet(isPresented: $game.profile) { Profile(game: game) }
       .sheet(isPresented: $game.library, onDismiss: { game.finishEditing() }) {
         Guide(game: game, collection: game.collection)

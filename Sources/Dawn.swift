@@ -14,6 +14,7 @@ import SwiftUI
         game.library = game.showImports || CommandLine.arguments.contains("--guide")
         NSApp.activate(ignoringOtherApps: true)
       }.onDisappear { game.stop() }
-    }.windowResizability(.contentSize).windowStyle(.hiddenTitleBar)
+    }.defaultSize(width: 1120, height: 740).windowResizability(.contentMinSize).windowStyle(
+      .hiddenTitleBar)
   }
 }
