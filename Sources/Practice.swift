@@ -61,6 +61,7 @@ struct Practice: View {
             .background(game.mode == mode ? pine : Color.clear, in: Capsule())
         }
         .buttonStyle(.plain)
+        .focusEffectDisabled()
         .accessibilityAddTraits(game.mode == mode ? .isSelected : [])
       }
     }.padding(3).background(pine.opacity(0.08), in: Capsule())
