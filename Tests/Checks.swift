@@ -12,6 +12,16 @@ private struct FakeSongs: SongProvider {
 
 @main struct Test {
   @MainActor static func main() async throws {
+    let aspect: CGFloat = 1496.0 / 967.0
+    for screen in [
+      CGSize(width: 2560, height: 1410), CGSize(width: 1496, height: 939),
+      CGSize(width: 1280, height: 900),
+    ] {
+      let size = PracticeSize.fit(available: screen)
+      assert(size.width <= screen.width && size.height <= screen.height && size.height <= 967)
+      assert(abs(size.width / size.height - aspect) < 0.002)
+      if screen.width > 2000 { assert(size == CGSize(width: 1496, height: 967)) }
+    }
     let typedPrefs = UserDefaults(suiteName: "test." + UUID().uuidString)!
     let typedLog = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     let typed = Session(prefs: typedPrefs, logURL: typedLog)
@@ -19,9 +29,11 @@ private struct FakeSongs: SongProvider {
       separator: " "
     ).map(String.init)
     assert(flock.map(\.code) == expected)
-    let species = "norcar amerob moudov bkcchi whtspa carwre eastow sonspa houfin balori woothr chispa reevir"
+    let species =
+      "norcar amerob moudov bkcchi whtspa carwre eastow sonspa houfin balori woothr chispa reevir"
       .split(separator: " ")
-    assert(flock.map { $0.eBirdURL.absoluteString } == species.map { "https://ebird.org/species/" + $0 })
+    assert(
+      flock.map { $0.eBirdURL.absoluteString } == species.map { "https://ebird.org/species/" + $0 })
     for b in flock {
       for value in [
         b.code.lowercased(), b.name.uppercased(), b.name.replacingOccurrences(of: "-", with: " "),

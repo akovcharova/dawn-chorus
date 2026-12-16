@@ -5,7 +5,7 @@ import SwiftUI
   @StateObject var game = Session()
   var body: some Scene {
     Window("Dawn Chorus", id: "practice") {
-      Practice(game: game).preferredColorScheme(.light).onAppear {
+      Practice(game: game).background(PracticeWindow()).preferredColorScheme(.light).onAppear {
         NSApp.setActivationPolicy(.regular)
         game.start()
         game.showImports =
@@ -14,7 +14,10 @@ import SwiftUI
         game.library = game.showImports || CommandLine.arguments.contains("--guide")
         NSApp.activate(ignoringOtherApps: true)
       }.onDisappear { game.stop() }
-    }.defaultSize(width: 1120, height: 740).windowResizability(.contentMinSize).windowStyle(
-      .hiddenTitleBar)
+    }.defaultSize(width: PracticeSize.target.width, height: PracticeSize.target.height)
+      .windowResizability(
+        .contentMinSize
+      ).windowStyle(
+        .hiddenTitleBar)
   }
 }

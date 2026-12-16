@@ -144,16 +144,32 @@ struct Practice: View {
       Spacer(minLength: 0)
     }
   }
-  var answer: some View {
-    VStack(alignment: .leading, spacing: 16) {
-      Spacer(minLength: 0)
-      if let guess = game.guess {
-        Label(
-          game.correct ? "Correct!" : "Incorrect · You guessed \(guess)",
-          systemImage: game.correct ? "checkmark.circle.fill" : "xmark.circle.fill"
-        ).font(.headline)
-          .foregroundStyle(game.correct ? pine : rust).fixedSize(horizontal: false, vertical: true)
+  func feedback(_ guess: String, compact: Bool) -> some View {
+    let color =
+      game.correct
+      ? Color(red: 0.06, green: 0.38, blue: 0.26) : Color(red: 0.70, green: 0.19, blue: 0.10)
+    return HStack(spacing: compact ? 10 : 16) {
+      Image(systemName: game.correct ? "checkmark.circle.fill" : "xmark.circle.fill")
+        .font(.system(size: compact ? 32 : 46, weight: .semibold))
+        .accessibilityHidden(true)
+      VStack(alignment: .leading, spacing: 3) {
+        Text(game.correct ? "Correct!" : "Incorrect")
+          .font(.system(size: compact ? 27 : 36, weight: .bold, design: .rounded))
+        if !game.correct {
+          Text("You guessed \(guess)").font(.system(size: compact ? 14 : 17, weight: .medium))
+            .fixedSize(horizontal: false, vertical: true)
+        }
       }
+    }.foregroundStyle(color).padding(.horizontal, compact ? 14 : 20)
+      .padding(.vertical, compact ? 9 : 16)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .background(color.opacity(0.10), in: RoundedRectangle(cornerRadius: 17))
+      .accessibilityElement(children: .combine)
+  }
+  func answer(compact: Bool) -> some View {
+    VStack(alignment: .leading, spacing: compact ? 10 : 20) {
+      Spacer(minLength: 0)
+      if let guess = game.guess { feedback(guess, compact: compact) }
       HStack(spacing: 5) {
         title(game.bird.name)
         Link(destination: game.bird.eBirdURL) {
@@ -233,7 +249,7 @@ struct Practice: View {
       }
       GeometryReader { area in
         let gap: CGFloat = area.size.width < 940 ? 26 : 38
-        let panelWidth = min(540, max(425, (area.size.width - gap) * 0.46))
+        let panelWidth = min(620, max(425, (area.size.width - gap) * 0.46))
         HStack(spacing: gap) {
           picture.frame(width: area.size.width - gap - panelWidth)
           VStack(spacing: 16) {
@@ -260,15 +276,24 @@ struct Practice: View {
                     height: 4)
               }
             }
-            if game.total == 10 { summary } else if game.shown { answer } else { listen }
+            if game.total == 10 {
+              summary
+            } else if game.shown {
+              answer(compact: area.size.height < 620)
+            } else {
+              listen
+            }
           }.frame(width: panelWidth, height: area.size.height)
         }
       }
-    }.padding(30).frame(minWidth: 920, idealWidth: 1120, minHeight: 640, idealHeight: 740)
-      .background(paper).foregroundStyle(pine)
-      .sheet(isPresented: $game.profile) { Profile(game: game) }
-      .sheet(isPresented: $game.library, onDismiss: { game.finishEditing() }) {
-        Guide(game: game, collection: game.collection)
-      }.alert("Couldn’t play this recording", isPresented: $game.error) { Button("OK") {} }
+    }.padding(30).frame(
+      minWidth: 920, idealWidth: PracticeSize.target.width, minHeight: 640,
+      idealHeight: PracticeSize.target.height
+    )
+    .background(paper).foregroundStyle(pine)
+    .sheet(isPresented: $game.profile) { Profile(game: game) }
+    .sheet(isPresented: $game.library, onDismiss: { game.finishEditing() }) {
+      Guide(game: game, collection: game.collection)
+    }.alert("Couldn’t play this recording", isPresented: $game.error) { Button("OK") {} }
   }
 }
