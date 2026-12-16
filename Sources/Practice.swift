@@ -12,10 +12,9 @@ struct Practice: View {
     Text(t.uppercased()).tracking(1.8).font(.system(size: 11, weight: .bold))
   }
   var controls: some View {
-    HStack(spacing: 20) {
+    VStack(spacing: 10) {
       playButton
       flagButton
-      Spacer(minLength: 0)
     }
   }
   @ViewBuilder var flagButton: some View {
@@ -154,26 +153,26 @@ struct Practice: View {
     let color =
       game.correct
       ? Color(red: 0.06, green: 0.38, blue: 0.26) : Color(red: 0.70, green: 0.19, blue: 0.10)
-    return HStack(spacing: compact ? 10 : 16) {
-      Image(systemName: game.correct ? "checkmark.circle.fill" : "xmark.circle.fill")
-        .font(.system(size: compact ? 32 : 46, weight: .semibold))
-        .accessibilityHidden(true)
-      VStack(alignment: .leading, spacing: 3) {
+    return VStack(spacing: 4) {
+      HStack(spacing: compact ? 10 : 14) {
+        Image(systemName: game.correct ? "checkmark.circle.fill" : "xmark.circle.fill")
+          .font(.system(size: compact ? 32 : 46, weight: .semibold))
+          .accessibilityHidden(true)
         Text(game.correct ? "Correct!" : "Incorrect")
           .font(.system(size: compact ? 27 : 36, weight: .bold, design: .rounded))
-        if !game.correct {
-          Text("You guessed \(guess)").font(.system(size: compact ? 14 : 17, weight: .medium))
-            .fixedSize(horizontal: false, vertical: true)
-        }
+      }
+      if !game.correct {
+        Text("You guessed \(guess)").font(.system(size: compact ? 14 : 17, weight: .medium))
+          .fixedSize(horizontal: false, vertical: true)
       }
     }.foregroundStyle(color).padding(.horizontal, compact ? 14 : 20)
       .padding(.vertical, compact ? 9 : 16)
-      .frame(maxWidth: .infinity, alignment: .leading)
+      .frame(maxWidth: .infinity)
       .background(color.opacity(0.10), in: RoundedRectangle(cornerRadius: 17))
       .accessibilityElement(children: .combine)
   }
   func answer(compact: Bool) -> some View {
-    VStack(alignment: .leading, spacing: compact ? 10 : 20) {
+    VStack(spacing: compact ? 8 : 20) {
       Spacer(minLength: 0)
       if let guess = game.guess { feedback(guess, compact: compact) }
       HStack(spacing: 5) {
@@ -197,7 +196,7 @@ struct Practice: View {
         game.selected != nil && game.selected != game.bird.audio
           ? game.bird.note.components(separatedBy: " A chickadee sings")[0].components(
             separatedBy: " Other birds sing")[0] : game.bird.note
-      ).font(.system(size: 16)).lineSpacing(3).multilineTextAlignment(.leading).fixedSize(
+      ).font(.system(size: 16)).lineSpacing(3).fixedSize(
         horizontal: false, vertical: true)
       controls
       Spacer(minLength: 0)
@@ -211,7 +210,7 @@ struct Practice: View {
           Button("Missed") { game.recall(gotIt: false) }.buttonStyle(Key(fill: rust))
         }
       }
-    }
+    }.multilineTextAlignment(.center)
   }
   var summary: some View {
     VStack(alignment: .leading, spacing: 22) {
