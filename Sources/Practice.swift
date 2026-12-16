@@ -3,6 +3,7 @@ import SwiftUI
 
 struct Practice: View {
   @ObservedObject var game: Session
+  @FocusState private var typing: Bool
   func title(_ t: String) -> some View {
     Text(t).font(.system(size: 32, weight: .medium, design: .serif))
   }
@@ -32,7 +33,14 @@ struct Practice: View {
       }.frame(width: 570)
     }
   }
-  var playButton: some View {
+  @ViewBuilder var playButton: some View {
+    if game.mode == .recall && !game.shown {
+      playback
+    } else {
+      playback.keyboardShortcut(.space, modifiers: [])
+    }
+  }
+  var playback: some View {
     Button {
       game.play()
     } label: {
@@ -45,7 +53,7 @@ struct Practice: View {
               ? "Play song"
               : game.collection.songs(for: game.bird).isEmpty ? "Find songs" : "Play another",
         systemImage: game.playing ? "stop.fill" : "play.fill")
-    }.buttonStyle(Key()).frame(width: 170).keyboardShortcut(.space, modifiers: [])
+    }.buttonStyle(Key()).frame(width: 170)
   }
   var modeSwitch: some View {
     HStack(spacing: 2) {
@@ -66,7 +74,7 @@ struct Practice: View {
   }
   var listen: some View {
     VStack(spacing: 18) {
-      Hills().frame(height: 202).clipShape(
+      Hills().frame(height: game.mode == .recall && game.hint ? 160 : 202).clipShape(
         RoundedRectangle(cornerRadius: 22))
       title("Who’s singing?")
       controls
@@ -82,25 +90,38 @@ struct Practice: View {
           }
         }
       } else {
-        Text("Think of the bird’s name. No typing needed.").foregroundStyle(pine.opacity(0.78))
+        Text("Enter a four-letter code or the full bird name.").foregroundStyle(pine.opacity(0.78))
           .font(.system(size: 15))
       }
       Spacer(minLength: 0)
+      if game.unknownGuess {
+        Text("Unknown code or name. Try again or use Hint.").foregroundStyle(rust).font(.callout)
+      }
       HStack(spacing: 12) {
         if game.mode == .multipleChoice {
           Button("None of the above") { game.choose(nil) }
             .buttonStyle(Key(fill: pine.opacity(0.08), ink: pine))
         } else {
-          if !game.hint {
-            Button {
-              game.hint = true
-            } label: {
-              Label("Hint", systemImage: "lightbulb")
-            }
-            .buttonStyle(Key(fill: pine.opacity(0.09), ink: pine))
+          Button {
+            game.hint.toggle()
+          } label: {
+            Label(game.hint ? "Hide" : "Hint", systemImage: "lightbulb")
+          }.buttonStyle(Key(fill: pine.opacity(0.09), ink: pine)).frame(width: 105)
+          TextField("Code or full name", text: $game.input)
+            .textFieldStyle(.plain).font(.system(size: 16))
+            .focused($typing).autocorrectionDisabled()
+            .onSubmit { game.submitRecall() }
+            .onAppear { typing = true }
+            .padding(.horizontal, 14).frame(height: 46)
+            .background(.white, in: RoundedRectangle(cornerRadius: 13))
+            .overlay(
+              RoundedRectangle(cornerRadius: 13).stroke(
+                game.unknownGuess ? rust : pine.opacity(typing ? 0.65 : 0.24)))
+          Button("Check") {
+            game.submitRecall()
+            typing = !game.shown
           }
-          Button("Reveal") { game.shown = true }.buttonStyle(Key(fill: rust)).keyboardShortcut(
-            .return, modifiers: [])
+          .buttonStyle(Key(fill: rust)).frame(width: 102)
         }
       }
     }
@@ -113,11 +134,14 @@ struct Practice: View {
         game.bird.photo.resizable().scaledToFit().frame(height: 224)
       }.frame(width: 570, height: 224).clipShape(RoundedRectangle(cornerRadius: 22))
       if let guess = game.guess {
-        Text(game.correct ? "Correct!" : "You chose \(guess)").font(.headline)
+        Text(game.correct ? "Correct!" : "Incorrect · You guessed \(guess)").font(.headline)
           .foregroundStyle(rust)
       }
       title(game.bird.name)
-      Text(game.bird.latin).italic()
+      HStack {
+        Text(game.bird.code).font(.system(.body, design: .monospaced).bold()).foregroundStyle(rust)
+        Text(game.bird.latin).italic()
+      }
       Text("“\(game.bird.phrase)”").font(.system(size: 20, weight: .medium, design: .serif))
         .foregroundStyle(rust)
       Text(
@@ -128,7 +152,7 @@ struct Practice: View {
         horizontal: false, vertical: true)
       controls
       Spacer(minLength: 0)
-      if game.answeredInChoice {
+      if game.answeredInChoice || game.typedAnswer {
         Button("Next") { game.advanceChoice() }.buttonStyle(Key()).keyboardShortcut(
           .return, modifiers: [])
       } else {

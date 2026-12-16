@@ -12,6 +12,49 @@ private struct FakeSongs: SongProvider {
 
 @main struct Test {
   @MainActor static func main() async throws {
+    let typedPrefs = UserDefaults(suiteName: "test." + UUID().uuidString)!
+    let typedLog = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    let typed = Session(prefs: typedPrefs, logURL: typedLog)
+    let expected = "NOCA AMRO MODO BCCH WTSP CARW EATO SOSP HOFI BAOR WOTH CHSP REVI".split(
+      separator: " "
+    ).map(String.init)
+    assert(flock.map(\.code) == expected)
+    for b in flock {
+      for value in [
+        b.code.lowercased(), b.name.uppercased(), b.name.replacingOccurrences(of: "-", with: " "),
+      ] {
+        typed.active = [b.id]
+        typed.start()
+        let before = typed.schedule.turn
+        for bad in ["ZZZZ", "a robin typo", "", "AMR"] {
+          typed.input = bad
+          typed.submitRecall()
+          assert(
+            typed.unknownGuess && !typed.shown && typed.guess == nil
+              && typed.schedule.turn == before)
+        }
+        typed.input = "  " + value + "  "
+        typed.submitRecall()
+        typed.submitRecall()
+        assert(typed.correct && typed.shown && !typed.unknownGuess && typed.typedAnswer)
+        assert(typed.schedule.turn == before + 1 && typed.history[b.id]?.recent.last == true)
+        typed.advanceChoice(autoplay: false)
+        assert(typed.recallCount == [1, 0] && typed.input.isEmpty && !typed.shown)
+      }
+    }
+    typed.active = [0]
+    typed.start()
+    for value in ["blja", "American Robin", "black capped chickadee"] {
+      typed.input = value
+      typed.submitRecall()
+      assert(
+        typed.shown && !typed.correct && !typed.unknownGuess
+          && typed.history[0]?.recent.last == false)
+      typed.advanceChoice(autoplay: false)
+    }
+    assert(typed.recallCount == [0, 3] && typed.multipleTotal == 0)
+    typed.openProfile()
+    assert(typed.attempts.isEmpty && !typed.logError)
     var queue = ReviewSchedule()
     queue.record(0, correct: false)
     for _ in 0..<9 { queue.record(0, correct: true) }

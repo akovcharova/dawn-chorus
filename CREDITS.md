@@ -17,3 +17,7 @@ The optional download script resizes these photographs for local display. Each p
 | Wood Thrush | `12.jpg` | [Photo · Charles J. Sharp](https://commons.wikimedia.org/wiki/File:Wood_thrush_%28Hylocichla_mustelina%29_Peten.jpg) [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | Chipping Sparrow | `13.jpg` | [Photo · Mdf, edited by Fir0002](https://commons.wikimedia.org/wiki/File:Spizella-passerina-015_edit.jpg) [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | Red-eyed Vireo | `14.jpg` | [Photo · John Benson](https://commons.wikimedia.org/wiki/File:Vireo_olivaceus_-Madison_-Wisconsin_-USA-8.jpg) [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+
+## Bird codes
+
+The offline lookup table contains the four-letter codes and corresponding English names from the Institute for Bird Populations’ [2026 IBP/AOS Alpha Codes](https://birdpop.org/pages/birdSpeciesCodes.php), extracted from the [official CSV archive](https://birdpop.org/docs/misc/IBPAOU.zip).

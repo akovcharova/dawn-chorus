@@ -6,10 +6,10 @@ A native SwiftUI app for learning 13 Eastern US birds by ear. Choose between Rec
 
 Use the switch at the top of the window. The app remembers your choice.
 
-- **Recall** hides the options until you choose **Hint**. You can also use **Reveal** without guessing.
+- **Recall** accepts a four-letter bird code or full English name. Type `AMRO` or `American Robin`, then press Return or click **Check**. Capitalization, hyphens and spaces in names are optional. Unknown entries let you retry. Any recognized answer is scored immediately, including a bird outside the practice group. Find the codes in the Field guide.
 - **Multiple choice** shows four species and **None of the above** immediately. About one in five questions omit the singing bird from the four names. Small practice groups draw extra names from the Field guide. Only selected birds supply the audio.
 
-After Reveal, choose **Got it** or **Missed** in Recall. Multiple choice scores each answer immediately. Select **Next** or press Return to continue. Switch modes before answering to keep the current recording and round progress.
+Typed guesses and Multiple choice are scored automatically. If you use **Hint** and click a bird name in Recall, you can still mark **Got it** or **Missed**. Select **Next** or press Return to continue. Switch modes before answering to keep the current recording and round progress.
 
 ## Review timing
 

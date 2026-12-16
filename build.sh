@@ -10,7 +10,7 @@ app="$stage/Dawn Chorus.app"
 resources="$app/Contents/Resources"
 mkdir -p "$resources" "$app/Contents/MacOS"
 cp Info.plist "$app/Contents/"
-cp Resources/birds.json Resources/Dawn.icns "$resources/"
+cp Resources/alpha-codes.json Resources/birds.json Resources/Dawn.icns "$resources/"
 # Media stays local. Either folder can be empty or incomplete.
 shopt -s nullglob
 for asset in Data/photos/[0-9]*.jpg "${STARTER_DIR:-Data/recordings}"/[0-9]*.mp3; do

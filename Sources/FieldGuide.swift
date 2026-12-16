@@ -110,7 +110,11 @@ struct Guide: View {
                 }.padding(.vertical, 7)
               } label: {
                 VStack(alignment: .leading, spacing: 4) {
-                  Text(b.name).font(.headline)
+                  HStack {
+                    Text(b.name).font(.headline)
+                    Text(b.code).font(.system(.callout, design: .monospaced).bold())
+                      .foregroundStyle(rust)
+                  }
                   let n = game.history[b.id]?.visits ?? 0
                   let clips = collection.songs(for: b).count
                   Text(

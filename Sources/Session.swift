@@ -84,9 +84,31 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
   var showChoices: Bool { mode == .multipleChoice || hint }
   @Published private(set) var correct = false
 
+  @Published var input = "" {
+    didSet { if input != oldValue { unknownGuess = false } }
+  }
+  @Published private(set) var unknownGuess = false
+  private(set) var typedAnswer = false
+
+  func submitRecall() {
+    guard mode == .recall, !shown, total < 10 else { return }
+    guard let match = BirdNames.resolve(input) else {
+      unknownGuess = true
+      return
+    }
+    unknownGuess = false
+    typedAnswer = true
+    guess = match.name
+    correct = match.code == bird.code
+    recordResult(correct)
+    shown = true
+  }
+
   func setMode(_ newMode: PlayMode) {
     guard mode != newMode else { return }
     hint = false
+    input = ""
+    unknownGuess = false
     mode = newMode
     preferences.set(newMode.rawValue, forKey: "playMode")
   }
@@ -147,7 +169,7 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
       start()
       return
     }
-    if answeredInChoice {
+    if answeredInChoice || typedAnswer {
       // A submitted answer belongs to the current round even when the group changes.
       if !added.isEmpty || !active.contains(bird.id) {
         advanceChoice(autoplay: false, prefer: added)
@@ -260,6 +282,9 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
     justFlagged = nil
     shown = false
     answeredInChoice = false
+    typedAnswer = false
+    input = ""
+    unknownGuess = false
     hint = false
     tried = false
     guess = nil
@@ -282,15 +307,19 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
   }
 
   func advanceChoice(autoplay: Bool = true, prefer: Set<Int> = []) {
-    guard shown, answeredInChoice, total < 10 else { return }
-    multipleTotal += 1
-    if correct { roundCorrect += 1 }
+    guard shown, answeredInChoice || typedAnswer, total < 10 else { return }
+    if typedAnswer {
+      recallCount[correct ? 0 : 1] += 1
+    } else {
+      multipleTotal += 1
+      if correct { roundCorrect += 1 }
+    }
     next(prefer: prefer)
     if autoplay && total < 10 { play() }
   }
 
   func recall(gotIt: Bool, autoplay: Bool = true) {
-    guard shown, !answeredInChoice, total < 10 else { return }
+    guard shown, !answeredInChoice, !typedAnswer, total < 10 else { return }
     recordResult(gotIt)
     recallCount[gotIt ? 0 : 1] += 1
     next()
