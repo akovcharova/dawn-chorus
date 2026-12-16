@@ -129,11 +129,19 @@ struct Practice: View {
         horizontal: false, vertical: true)
       controls
       Spacer(minLength: 0)
-      tag("How did that feel?")
-      HStack {
-        ForEach(0..<3) { i in
-          Button(grades[i]) { game.rate(i) }.buttonStyle(
-            Key(fill: colors[i], ink: i == 1 ? pine : .white))
+      if game.answeredInChoice {
+        tag("How did that feel?")
+        HStack {
+          ForEach(0..<3) { i in
+            Button(grades[i]) { game.rate(i) }.buttonStyle(
+              Key(fill: colors[i], ink: i == 1 ? pine : .white))
+          }
+        }
+      } else {
+        tag("Did you recognize it?")
+        HStack {
+          Button("Got it") { game.rate(0) }.buttonStyle(Key())
+          Button("Missed") { game.rate(2) }.buttonStyle(Key(fill: rust))
         }
       }
     }
@@ -142,15 +150,14 @@ struct Practice: View {
     VStack(spacing: 25) {
       Hills().frame(height: 200).clipShape(RoundedRectangle(cornerRadius: 22))
       title("Ten songs, one round")
-      HStack {
-        ForEach(0..<3) { i in
-          VStack {
-            title(String(game.count[i]))
-            tag(grades[i])
-          }.frame(maxWidth: .infinity)
-        }
+      if game.multipleTotal > 0 {
+        tag("Multiple choice")
+        title("\(game.roundCorrect) of \(game.multipleTotal) correct")
       }
-      Text("Birds you found hard will come back sooner.").font(.body)
+      if game.recallCount.reduce(0, +) > 0 {
+        tag("Recall")
+        title("\(game.recallCount[0]) got it   ·   \(game.recallCount[1]) missed")
+      }
       Spacer()
       Button("Another round") {
         game.start()
@@ -164,7 +171,7 @@ struct Practice: View {
         Image(systemName: "sun.horizon.fill").font(.title).foregroundStyle(rust)
         Text("Dawn Chorus").font(.system(size: 23, weight: .semibold, design: .serif))
         Spacer()
-        modeSwitch
+        modeSwitch.disabled(game.shown).help("Choose a mode before answering")
         Spacer()
         Button {
           game.stop()
@@ -172,6 +179,12 @@ struct Practice: View {
         } label: {
           Label("Field guide", systemImage: "book")
         }.buttonStyle(.plain)
+        Button {
+          game.openProfile()
+        } label: {
+          Image(systemName: "person.crop.circle").font(.system(size: 23)).frame(
+            width: 32, height: 32)
+        }.buttonStyle(.plain).help("Your progress").accessibilityLabel("Your progress")
       }
       HStack {
         Button {
@@ -196,6 +209,7 @@ struct Practice: View {
       }
       if game.total == 10 { summary } else if game.shown { answer } else { listen }
     }.padding(30).frame(width: 630, height: 700).background(paper).foregroundStyle(pine)
+      .sheet(isPresented: $game.profile) { Profile(game: game) }
       .sheet(isPresented: $game.library, onDismiss: { game.finishEditing() }) {
         Guide(game: game, collection: game.collection)
       }.alert("Couldn’t play this recording", isPresented: $game.error) { Button("OK") {} }

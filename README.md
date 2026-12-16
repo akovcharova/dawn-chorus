@@ -1,6 +1,6 @@
 # Dawn Chorus
 
-A native SwiftUI app for learning 13 Eastern US birds by ear. Listen, try to recall the bird, then choose **Reveal** and rate the song **Easy**, **Medium**, or **Hard**. **Hint** offers multiple choices. The Field guide lets you pick individual species or add two at a time.
+A native SwiftUI app for learning 13 Eastern US birds by ear. Choose between Recall and Multiple choice. The Field guide lets you pick individual species or add two at a time.
 
 ## Practice modes
 
@@ -9,7 +9,13 @@ Use the switch at the top of the window. The app remembers your choice.
 - **Recall** hides the options until you choose **Hint**. You can also use **Reveal** without guessing.
 - **Multiple choice** shows four species and **None of the above** immediately. About one in five questions omit the singing bird from the four names. Small practice groups draw extra names from the Field guide. Only selected birds supply the audio.
 
-Both modes show the answer and let you rate your recall. Switching modes keeps the same recording and round progress.
+After Reveal, choose **Got it** or **Missed** in Recall. A missed bird comes back sooner. Multiple choice keeps **Easy**, **Medium**, and **Hard** for scheduling reviews. Switch modes before answering to keep the current recording and round progress.
+
+## Your progress
+
+Click the profile icon beside Field guide to see overall multiple-choice accuracy, your current streak, results by bird or day, and a dated list of guesses. Each submitted multiple-choice answer counts immediately, including **None of the above**. The bird breakdown uses the actual singing species. Recall answers and difficulty ratings do not affect accuracy.
+
+History starts with version 1.5. The app stores each guess locally in `~/Library/Application Support/Dawn Chorus/Guesses.jsonl`. Earlier versions stored review counts and scheduling data only.
 
 ## Flag a busy recording
 

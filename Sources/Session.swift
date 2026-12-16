@@ -27,6 +27,19 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
   @Published var history =
     (try? JSONDecoder().decode(
       [Int: Memory].self, from: UserDefaults.standard.data(forKey: "memory") ?? Data())) ?? [:]
+  private let log: GuessLog
+  @Published var profile = false
+  @Published var section = ProfileSection.bird
+  @Published private(set) var attempts: [Attempt] = []
+  @Published private(set) var logError = false
+  @Published private(set) var recallCount = [0, 0]
+  @Published private(set) var roundCorrect = 0
+  var multipleTotal: Int { count.reduce(0, +) }
+  func openProfile() {
+    stop()
+    do { attempts = try log.read() } catch { logError = true }
+    profile = true
+  }
   private let preferences: UserDefaults
   @Published private(set) var mode: PlayMode
   @Published private var recallChoices: [Bird] = []
@@ -63,11 +76,17 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
       guess = "None of the above"
       correct = !choices.contains(where: { $0.id == bird.id })
     }
+    answeredInChoice = mode == .multipleChoice
+    if answeredInChoice {
+      let entry = Attempt(species: bird.id, choice: choice?.id, correct: correct)
+      do { try log.append(entry) } catch { logError = true }
+    }
     shown = true
   }
   @Published var bird = flock[0]
   @Published var hint = false
   @Published var shown = false
+  private(set) var answeredInChoice = false
   @Published var playing = false
   @Published var tried = false
   @Published var count = [0, 0, 0]
@@ -101,9 +120,10 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
   }
   @Published var library = false
   @Published var error = false
-  var total: Int { count.reduce(0, +) }
+  var total: Int { multipleTotal + recallCount.reduce(0, +) }
   let collection: CollectionModel
-  init(prefs: UserDefaults = .standard) {
+  init(prefs: UserDefaults = .standard, logURL: URL = GuessLog.location) {
+    log = GuessLog(url: logURL)
     preferences = prefs
     mode = PlayMode(rawValue: prefs.string(forKey: "playMode") ?? "") ?? .recall
     collection = CollectionModel(prefs: prefs)
@@ -191,6 +211,8 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
     ids = []
     retry = [:]
     count = [0, 0, 0]
+    recallCount = [0, 0]
+    roundCorrect = 0
     next()
   }
   func next(prefer: Set<Int> = []) {
@@ -198,6 +220,7 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
     selected = nil
     justFlagged = nil
     shown = false
+    answeredInChoice = false
     hint = false
     tried = false
     guess = nil
@@ -223,7 +246,12 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
     history[bird.id, default: Memory()].rate(grade)
     if save { UserDefaults.standard.set(try? JSONEncoder().encode(history), forKey: "memory") }
     retry[bird.id] = grade == 2 ? total + 3 : nil
-    count[grade] += 1
+    if answeredInChoice {
+      count[grade] += 1
+      if correct { roundCorrect += 1 }
+    } else {
+      recallCount[grade == 2 ? 1 : 0] += 1
+    }
     next()
     if save && total < 10 { play() }
   }

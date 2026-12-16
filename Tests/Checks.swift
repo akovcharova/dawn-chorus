@@ -13,7 +13,12 @@ private struct FakeSongs: SongProvider {
 @main struct Test {
   @MainActor static func main() async throws {
     let testPrefs = UserDefaults(suiteName: "test." + UUID().uuidString)!
-    let g = Session(prefs: testPrefs)
+    let logURL = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: logURL) }
+    let g = Session(prefs: testPrefs, logURL: logURL)
+    g.openProfile()
+    assert(g.attempts.isEmpty && !g.logError)
+    g.profile = false
     g.collection.tracks = []
     if !flock[0].hasStarter { assert(g.pick(flock[0], prefs: testPrefs) == nil) }
     var row: [String: Any] = [
@@ -131,6 +136,28 @@ private struct FakeSongs: SongProvider {
     g.setMode(.multipleChoice)
     assert(Session(prefs: testPrefs).mode == .multipleChoice)
     g.setMode(.recall)
+    let restored = Session(prefs: testPrefs, logURL: logURL)
+    restored.openProfile()
+    let score = Score(restored.attempts)
+    assert(score.total == 4 * flock.count && score.right == 2 * flock.count)
+    assert(restored.attempts.filter { $0.choice == nil }.count == 2 * flock.count)
+    g.start()
+    g.hint = true
+    g.choose(g.bird)
+    g.rate(0, save: false)
+    g.shown = true
+    g.rate(2, save: false)
+    assert(g.recallCount == [1, 1] && g.total == 2 && g.multipleTotal == 0)
+    g.setMode(.multipleChoice)
+    g.prepareChoices(omitAnswer: true)
+    g.choose(nil)
+    g.choose(nil)
+    g.rate(2, save: false)
+    g.openProfile()
+    assert(g.roundCorrect == 1 && g.total == 3 && g.multipleTotal == 1)
+    assert(g.attempts.count == score.total + 1 && g.attempts.last!.correct)
+    g.profile = false
+    g.setMode(.recall)
     g.active = starters
     for bird in flock {
       if FileManager.default.fileExists(atPath: bird.photoURL.path) {
@@ -156,7 +183,7 @@ private struct FakeSongs: SongProvider {
       assert(g.total == 10)
     }
     print(
-      "Passed both modes, flags, replacement, rotation, bird selection, assets and 100 practice rounds."
+      "Passed profile history, recall ratings, both modes, flags, replacement, rotation, bird selection, assets and 100 practice rounds."
     )
   }
 }
