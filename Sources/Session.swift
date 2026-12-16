@@ -91,7 +91,7 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
   private(set) var typedAnswer = false
 
   func submitRecall() {
-    guard mode == .recall, !shown, total < 10 else { return }
+    guard mode == .recall, !shown, total < roundLength else { return }
     guard let match = BirdNames.resolve(input) else {
       unknownGuess = true
       return
@@ -124,7 +124,7 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
   }
 
   func choose(_ choice: Bird?) {
-    guard !shown, showChoices, total < 10 else { return }
+    guard !shown, showChoices, total < roundLength else { return }
     if let choice {
       guard choices.contains(where: { $0.id == choice.id }) else { return }
       guess = choice.name
@@ -159,13 +159,20 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
     active = birds
     prefs.set(birds.sorted(), forKey: "practiceBirds")
   }
+  static let quizRange = 1...100
+  @Published private(set) var roundLength = 10
+  @Published var quizLength = 10 {
+    didSet { preferences.set(quizLength, forKey: "quizLength") }
+  }
   func finishEditing() {
+    // A shorter setting must never discard completed answers or reopen a finished round.
+    if total < roundLength && quizLength > total { roundLength = quizLength }
     if let justFlagged, !collection.flagged(justFlagged) { self.justFlagged = nil }
     guard let original = before else { return }
     before = nil
     guard original != active else { return }
     let added = active.subtracting(original)
-    if total == 10 {
+    if total >= roundLength {
       start()
       return
     }
@@ -189,6 +196,11 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
   init(prefs: UserDefaults = .standard, logURL: URL = GuessLog.location) {
     log = GuessLog(url: logURL)
     preferences = prefs
+    let length = prefs.integer(forKey: "quizLength")
+    if Self.quizRange.contains(length) {
+      quizLength = length
+      roundLength = length
+    }
     mode = PlayMode(rawValue: prefs.string(forKey: "playMode") ?? "") ?? .recall
     collection = CollectionModel(prefs: prefs)
     do { schedule = try ReviewSchedule.load(prefs, log: log) } catch { logError = true }
@@ -271,6 +283,7 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
     } catch { self.error = true }
   }
   func start() {
+    roundLength = quizLength
     multipleTotal = 0
     recallCount = [0, 0]
     roundCorrect = 0
@@ -289,7 +302,7 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
     tried = false
     guess = nil
     correct = false
-    guard total < 10 else { return }
+    guard total < roundLength else { return }
     let group = flock.filter { active.contains($0.id) }
     let playable = group.filter { !collection.songs(for: $0).isEmpty }
     let pool = playable.isEmpty ? group : playable
@@ -307,7 +320,7 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
   }
 
   func advanceChoice(autoplay: Bool = true, prefer: Set<Int> = []) {
-    guard shown, answeredInChoice || typedAnswer, total < 10 else { return }
+    guard shown, answeredInChoice || typedAnswer, total < roundLength else { return }
     if typedAnswer {
       recallCount[correct ? 0 : 1] += 1
     } else {
@@ -315,14 +328,14 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
       if correct { roundCorrect += 1 }
     }
     next(prefer: prefer)
-    if autoplay && total < 10 { play() }
+    if autoplay && total < roundLength { play() }
   }
 
   func recall(gotIt: Bool, autoplay: Bool = true) {
-    guard shown, !answeredInChoice, !typedAnswer, total < 10 else { return }
+    guard shown, !answeredInChoice, !typedAnswer, total < roundLength else { return }
     recordResult(gotIt)
     recallCount[gotIt ? 0 : 1] += 1
     next()
-    if autoplay && total < 10 { play() }
+    if autoplay && total < roundLength { play() }
   }
 }

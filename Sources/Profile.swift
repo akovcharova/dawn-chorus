@@ -54,6 +54,61 @@ enum ProfileSection: String, CaseIterable {
   case history = "Guess history"
 }
 
+struct DailyAccuracy: Identifiable {
+  let id: Date
+  let score: Score
+  static func lastTen(_ attempts: [Attempt], today: Date = Date(), calendar: Calendar = .current)
+    -> [DailyAccuracy]
+  {
+    let end = calendar.startOfDay(for: today)
+    let groups = Dictionary(grouping: attempts) { calendar.startOfDay(for: $0.date) }
+    return (-9...0).compactMap { offset in
+      guard let day = calendar.date(byAdding: .day, value: offset, to: end) else { return nil }
+      return DailyAccuracy(id: day, score: Score(groups[day] ?? []))
+    }
+  }
+}
+
+struct AccuracyChart: View {
+  let days: [DailyAccuracy]
+  var body: some View {
+    VStack(alignment: .leading, spacing: 9) {
+      HStack {
+        Text("Daily accuracy").font(.headline)
+        Text("Last 10 days").font(.callout).foregroundStyle(pine.opacity(0.75))
+        Spacer()
+        Text("—  No guesses").font(.caption)
+      }
+      HStack(alignment: .bottom, spacing: 4) {
+        ForEach(days) { day in
+          let score = day.score
+          let today = day.id == days.last?.id
+          let detail =
+            score.total == 0
+            ? "No guesses" : "\(score.right) of \(score.total) correct (\(score.percent))"
+          VStack(spacing: 5) {
+            Text(score.percent).font(.system(size: 11, weight: .semibold)).monospacedDigit()
+              .foregroundStyle(score.total == 0 ? pine.opacity(0.5) : pine)
+            ZStack(alignment: .bottom) {
+              RoundedRectangle(cornerRadius: 5).fill(pine.opacity(score.total == 0 ? 0.035 : 0.09))
+              if score.total > 0 {
+                RoundedRectangle(cornerRadius: 5).fill(today ? rust : pine)
+                  .frame(height: 66 * CGFloat(score.right) / CGFloat(score.total))
+              }
+            }.frame(width: 27, height: 66)
+            Text(today ? "Today" : day.id.formatted(.dateTime.month(.twoDigits).day(.twoDigits)))
+              .font(.system(size: 11, weight: today ? .bold : .regular)).foregroundStyle(
+                today ? rust : pine)
+          }.frame(maxWidth: .infinity)
+            .help(day.id.formatted(date: .abbreviated, time: .omitted) + " · " + detail)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(day.id.formatted(date: .long, time: .omitted) + ", " + detail)
+        }
+      }
+    }
+  }
+}
+
 struct Profile: View {
   @ObservedObject var game: Session
   var results: [Attempt] { game.attempts }
@@ -80,7 +135,7 @@ struct Profile: View {
   }
   var body: some View {
     let overall = Score(results)
-    VStack(alignment: .leading, spacing: 16) {
+    VStack(alignment: .leading, spacing: 12) {
       HStack {
         Image(systemName: "person.crop.circle").font(.title).foregroundStyle(rust)
         Text("Your progress").font(.system(size: 28, weight: .medium, design: .serif))
@@ -94,8 +149,9 @@ struct Profile: View {
         metric("\(overall.right) / \(overall.total)", "Correct guesses")
         Divider()
         metric(String(results.reversed().prefix(while: \.correct).count), "Current streak")
-      }.frame(height: 78).padding(10).background(
+      }.frame(height: 62).padding(10).background(
         pine.opacity(0.07), in: RoundedRectangle(cornerRadius: 15))
+      AccuracyChart(days: DailyAccuracy.lastTen(results))
       if game.logError {
         Text("Some guesses couldn’t be saved or loaded. Your history may be incomplete.")
           .foregroundStyle(rust)
@@ -162,7 +218,7 @@ struct Profile: View {
         "Each multiple-choice answer counts once, including “None of the above.” Recall affects review timing only."
       ).font(.callout).foregroundStyle(pine.opacity(0.8)).fixedSize(
         horizontal: false, vertical: true)
-    }.padding(24).frame(width: 584, height: 610).background(paper).foregroundStyle(pine)
+    }.padding(24).frame(width: 610, height: 670).background(paper).foregroundStyle(pine)
       .preferredColorScheme(.light)
   }
 }

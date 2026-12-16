@@ -56,6 +56,28 @@ struct Guide: View {
         Button("Done") { game.library = false }.keyboardShortcut(.defaultAction).tint(pine)
       }
       VStack(alignment: .leading, spacing: 9) {
+        HStack(spacing: 8) {
+          Text("Quiz length").font(.headline)
+          Spacer()
+          ForEach([5, 10, 20, 50], id: \.self) { length in
+            Button {
+              game.quizLength = length
+            } label: {
+              Text(String(length)).font(.system(size: 13, weight: .semibold))
+                .frame(width: 38, height: 28)
+                .foregroundStyle(game.quizLength == length ? Color.white : pine)
+                .background(game.quizLength == length ? pine : pine.opacity(0.07), in: Capsule())
+            }.buttonStyle(.plain).accessibilityLabel("\(length) songs")
+          }
+          Stepper(value: $game.quizLength, in: Session.quizRange) {
+            Text("\(game.quizLength) " + (game.quizLength == 1 ? "song" : "songs"))
+              .monospacedDigit().frame(width: 82, alignment: .trailing)
+          }.fixedSize().help("Choose 1 to 100 songs")
+        }
+        if game.total >= game.roundLength || game.quizLength <= game.total {
+          Text("This length applies to your next quiz.").font(.callout).foregroundStyle(rust)
+        }
+        Divider()
         HStack {
           Text("\(game.active.count) of \(flock.count) birds in practice").font(.headline)
           Spacer()

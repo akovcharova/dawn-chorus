@@ -266,8 +266,62 @@ private struct FakeSongs: SongProvider {
       g.advanceChoice(autoplay: false)
     }
     assert(g.total == 10 && g.roundCorrect == 5 && g.schedule.turn == beforeRound + 10)
+    let quizPrefs = UserDefaults(suiteName: "quiz." + UUID().uuidString)!
+    let quiz = Session(prefs: quizPrefs, logURL: logURL)
+    assert(quiz.quizLength == 10)
+    for length in [1, 5, 16, 100] {
+      quiz.quizLength = length
+      quiz.start()
+      assert(quiz.total == 0 && quiz.roundLength == length)
+      for number in 0..<length {
+        assert(quiz.total == number)
+        if number.isMultiple(of: 2) {
+          quiz.setMode(.multipleChoice)
+          quiz.choose(nil)
+          quiz.advanceChoice(autoplay: false)
+        } else {
+          quiz.setMode(.recall)
+          quiz.input = quiz.bird.code
+          quiz.submitRecall()
+          quiz.advanceChoice(autoplay: false)
+        }
+      }
+      assert(quiz.total == length && !quiz.shown)
+      assert(quiz.history.values.allSatisfy { $0.recent.count <= 10 })
+    }
+    assert(Session(prefs: quizPrefs, logURL: logURL).quizLength == 100)
+    quiz.start()
+    for _ in 0..<3 {
+      quiz.shown = true
+      quiz.recall(gotIt: true, autoplay: false)
+    }
+    quiz.quizLength = 8
+    quiz.finishEditing()
+    assert(quiz.total == 3 && quiz.roundLength == 8)
+    quiz.quizLength = 2
+    quiz.finishEditing()
+    assert(quiz.total == 3 && quiz.roundLength == 8)
+    quiz.start()
+    assert(quiz.roundLength == 2)
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(identifier: "America/New_York")!
+    let today = calendar.date(from: DateComponents(year: 2026, month: 3, day: 10, hour: 12))!
+    func attempt(_ offset: Int, _ correct: Bool) -> Attempt {
+      let day = calendar.date(byAdding: .day, value: offset, to: today)!
+      return Attempt(date: day, species: 0, choice: nil, correct: correct)
+    }
+    let days = DailyAccuracy.lastTen(
+      [
+        attempt(-10, true), attempt(-9, false), attempt(-2, true), attempt(0, true),
+        attempt(0, false), attempt(1, true),
+      ], today: today, calendar: calendar)
+    assert(days.count == 10 && days[0].score.total == 1 && days[0].score.right == 0)
+    assert(days[1].score.total == 0 && days[7].score.right == 1)
+    assert(days[9].score.total == 2 && days[9].score.right == 1)
+    assert(Set(days.map(\.id)).count == 10)
+    assert(DailyAccuracy.lastTen([]).allSatisfy { $0.score.total == 0 })
     print(
-      "Passed rolling review windows, automatic scoring, profile history, recall ratings, both modes, flags, replacement, rotation, bird selection, assets and 100 practice rounds."
+      "Passed daily accuracy, quiz length, rolling review windows, automatic scoring, profile history, recall ratings, both modes, flags, replacement, rotation, bird selection, assets and 100 practice rounds."
     )
   }
 }

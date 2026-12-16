@@ -74,7 +74,7 @@ struct Practice: View {
   }
   var picture: some View {
     GeometryReader { frame in
-      if game.shown && game.total < 10 {
+      if game.shown && game.total < game.roundLength {
         let photo = game.bird.photo
         ZStack {
           photo.resizable().scaledToFill()
@@ -215,7 +215,7 @@ struct Practice: View {
   var summary: some View {
     VStack(alignment: .leading, spacing: 22) {
       Spacer(minLength: 0)
-      title("Ten songs, one round")
+      title("Quiz complete")
       if game.multipleTotal > 0 {
         tag("Multiple choice")
         title("\(game.roundCorrect) of \(game.multipleTotal) correct")
@@ -272,16 +272,16 @@ struct Practice: View {
                 }
               }.buttonStyle(.plain).help("Choose practice birds")
               Spacer()
-              tag("Song \(min(10,game.total+1)) of 10")
+              tag("Song \(min(game.roundLength,game.total+1)) of \(game.roundLength)")
             }
-            HStack(spacing: 5) {
-              ForEach(0..<10) { i in
+            HStack(spacing: game.roundLength > 40 ? 1 : game.roundLength > 20 ? 3 : 5) {
+              ForEach(0..<game.roundLength, id: \.self) { i in
                 Capsule().fill(i < game.total ? pine : i == game.total ? rust : pine.opacity(0.13))
                   .frame(
                     height: 4)
               }
             }
-            if game.total == 10 {
+            if game.total >= game.roundLength {
               summary
             } else if game.shown {
               answer(compact: area.size.height < 620)
