@@ -28,7 +28,7 @@ To launch from Finder, press Command-Shift-G in the project folder and enter `.b
 2. Open **Field guide → New set**, give it a name and click **Paste eBird page**. Dawn Chorus reads the copied names and species links locally. You can also paste with **⌘V** in the text box and let **Review birds** extract names from the text.
 3. Check the matches by family before confirming. Only copied content is available. If the page has more results, copy each page and use the button again to append. Duplicates merge on review.
 
-Copy the page contents rather than the address. Navigation and unmatched text are skipped for page imports. Check for missing names or incidental matches, especially when the page includes observer names or unusual taxa.
+Copy the page contents rather than the address. Navigation and unmatched text are skipped for page imports. Check the extracted list for missing birds or incorrect matches, especially when the page includes observer names or unusual taxa.
 
 ## Make your own study set
 
@@ -119,5 +119,3 @@ Builds contain the beginner list, listening guide and app icon. Each person down
 ## Media credits
 
 Expand any bird in the Field guide for its downloaded photo and recording credits. See [credits](CREDITS.md) for sources and [third-party notices](THIRD_PARTY_NOTICES.md) for reuse terms.
-
-See [future plans](plans/README.md) for ideas under consideration.

@@ -38,3 +38,6 @@ IBP-AOS-list*.csv
 taxonomy.json
 Guesses.jsonl
 *.bundle
+
+# Local planning notes
+/plans/
