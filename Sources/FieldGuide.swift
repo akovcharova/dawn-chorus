@@ -11,6 +11,10 @@ struct DownloadPanel: View {
           : "Fill missing songs across the whole library. Your key goes only to Xeno-canto and isn’t saved."
       )
       .fixedSize(horizontal: false, vertical: true)
+      if !collection.busy {
+        DownloadWarning(
+          songs: collection.replacements > 0 ? collection.replacements : collection.missing)
+      }
       if collection.busy {
         HStack {
           ProgressView().controlSize(.small)
@@ -105,6 +109,19 @@ struct Guide: View {
         Text("Field guide").font(.system(size: 30, weight: .medium, design: .serif))
         Spacer()
         Button("Done") { game.library = false }.keyboardShortcut(.defaultAction).tint(pine)
+      }
+      HStack {
+        TaxonomyCredit()
+        Spacer()
+        Link(
+          "Alpha codes · IBP",
+          destination: URL(string: "https://birdpop.org/pages/birdSpeciesCodes.php")!
+        ).font(.caption).tint(pine)
+        if game.codeStatus == .unavailable {
+          Button("Retry codes") { Task { await game.loadCodes() } }.controlSize(.small)
+        } else if game.codeStatus == .loading {
+          ProgressView().controlSize(.small)
+        }
       }
       setControls
       VStack(alignment: .leading, spacing: 9) {

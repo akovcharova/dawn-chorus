@@ -26,21 +26,21 @@ struct Bird: Codable, Identifiable {
 let flock = try! JSONDecoder().decode(
   [Bird].self, from: Data(contentsOf: root.appendingPathComponent("birds.json")))
 
-// Four-letter English alpha codes from the 2026 IBP/AOS list. See CREDITS.md.
 enum BirdNames {
-  private static let names = try! JSONDecoder().decode(
-    [String: String].self,
-    from: Data(contentsOf: root.appendingPathComponent("alpha-codes.json")))
+  @MainActor private static var names: [String: String] = [:]
+  @MainActor private static var byName: [String: String] = [:]
+  @MainActor static func install(_ entries: [String: String]) {
+    names = entries
+    byName = Dictionary(
+      entries.map { (normalized($0.value), $0.key) }, uniquingKeysWith: { first, _ in first })
+  }
   static func normalized(_ name: String) -> String {
     name.folding(
       options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US_POSIX")
     )
     .split { $0.isWhitespace || "-‐‑–’'".contains($0) }.joined()
   }
-  private static let byName = Dictionary(
-    names.map { (normalized($0.value), $0.key) },
-    uniquingKeysWith: { first, _ in first })
-  static func resolve(_ input: String) -> (code: String, name: String)? {
+  @MainActor static func resolve(_ input: String) -> (code: String, name: String)? {
     let text = input.trimmingCharacters(in: .whitespacesAndNewlines)
     let upper = text.uppercased()
     if let name = names[upper] { return (upper, name) }
@@ -49,5 +49,5 @@ enum BirdNames {
   }
 }
 extension Bird {
-  var code: String { BirdNames.resolve(name)?.code ?? "" }
+  @MainActor var code: String { BirdNames.resolve(name)?.code ?? "" }
 }

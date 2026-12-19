@@ -20,4 +20,4 @@ The optional download script resizes these photographs for local display. Each p
 
 ## Bird codes
 
-The offline lookup table contains the four-letter codes and corresponding English names from the Institute for Bird Populations’ [2026 IBP/AOS Alpha Codes](https://birdpop.org/pages/birdSpeciesCodes.php), extracted from the [official CSV archive](https://birdpop.org/docs/misc/IBPAOU.zip).
+Dawn Chorus builds a local lookup table from the Institute for Bird Populations’ [IBP/AOS Alpha Codes](https://birdpop.org/pages/birdSpeciesCodes.php) using the [official CSV archive](https://birdpop.org/docs/misc/IBPAOU.zip). See [third-party notices](THIRD_PARTY_NOTICES.md) for taxonomy, recording and photograph sources.

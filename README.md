@@ -2,6 +2,10 @@
 
 Learn bird songs by ear on a Mac. Start with five Eastern US birds or bring a list from anywhere in the world. Each study set draws on the same local collection of photos and recordings. Once the songs are downloaded, you can practice offline.
 
+## License and data use
+
+The original code, documentation and artwork are available under the [MIT license](LICENSE). This app is configured for personal, noncommercial study. [eBird.org](https://ebird.org/) supplies taxonomy data and requires prior written permission for commercial API use. Individual recordings and photos have separate licenses. Read the [third-party notices](THIRD_PARTY_NOTICES.md) before reusing the data or distributing a build.
+
 ## Quick start
 
 1. Get a [Xeno-canto API key](https://xeno-canto.org/account) with your own account. Keep it private. No eBird key is required.
@@ -13,7 +17,7 @@ Learn bird songs by ear on a Mac. Start with five Eastern US birds or bring a li
    ```
 
 3. A fresh checkout has no songs or photos. In **Field guide**, choose **Save selection** for the first five birds. Give the set a name, such as **Backyard**, and choose **Review birds**.
-4. Check the selection, click **Review downloads**, enter your key and choose **Save & download**. The app looks for a photo and up to three Xeno-canto songs per bird. Size estimates vary with recording length.
+4. Check the selection, click **Review downloads**, enter your key and choose **Save & download**. The app looks for a photo and up to three Xeno-canto songs per bird. Size estimates vary with recording length. Start small. The app warns at 50 or more requested songs to help avoid bulk downloads.
 5. Choose **Study now**, then **Play song**. Try **Multiple choice** for your first round. The quiz uses only birds with playable recordings in your selection.
 
 To launch from Finder, press Command-Shift-G in the project folder and enter `.build`. You can copy Dawn Chorus.app into Applications. After rebuilding, replace that copy to get the new version.
@@ -39,9 +43,11 @@ Red-eyed Vireo
 ```
 
 - **Review birds** groups matches by family. Choose whole families or individual birds. Blank lines and duplicates are ignored. Go back to fix unmatched names, or continue to skip them.
-- Use eBird English names or scientific names such as `Turdus merula`. The bundled North American code list also supports entries like `AMRO`. For international birds, use full names. Imported birds may have no mnemonic.
+- Use eBird English names or scientific names such as `Turdus merula`. The locally cached North American code list also supports entries like `AMRO`. For international birds, use full names. Imported birds may have no mnemonic.
 - **Review downloads** counts only missing media. Choose **Save without downloading** to prepare a set offline. To resume a partial download, select the set, choose **Edit set**, and review it again. Some species have no suitable song or photo. A missing picture uses a bird icon.
 - Switch saved sets with the menu beside **New set**. Switching starts a fresh round. **Edit set** changes the saved list. Using the individual switches creates a temporary selection you can save separately. The trash button removes only the set. Your files and review history stay in the library.
+
+On first launch the app downloads the [IBP/AOS alpha codes](https://birdpop.org/pages/birdSpeciesCodes.php) and saves them on this Mac. If the download fails, use full names and choose **Field guide → Retry codes** when online.
 
 The first list import needs internet to cache the [eBird species catalog](https://api.ebird.org/v2/ref/taxonomy/ebird?fmt=json&cat=species). Matching runs locally. Without that catalog you can still select birds in your library. Downloading media sends species lookups to Wikipedia, Wikimedia Commons and Xeno-canto. Only Xeno-canto receives your API key. **Save in Keychain** is optional. Use **Use saved key** or **Forget key** on the download screen when songs are missing.
 
@@ -49,7 +55,7 @@ The first list import needs internet to cache the [eBird species catalog](https:
 
 Use the switch at the top of the window. The app remembers your choice.
 
-- **Recall** accepts a four-letter bird code or full English name. Type `AMRO` or `American Robin`, then press Return or click **Check**. Capitalization, hyphens and spaces in names are optional. Unknown entries let you retry. A recognized answer is scored immediately. Recall recognizes library names and the bundled code list. Find the codes in the Field guide.
+- **Recall** accepts a four-letter bird code or full English name. Type `AMRO` or `American Robin`, then press Return or click **Check**. Capitalization, hyphens and spaces in names are optional. Unknown entries let you retry. A recognized answer is scored immediately. Recall recognizes library names and the downloaded code list. Find the codes in the Field guide.
 - **Multiple choice** shows four species and **None of the above** immediately. About one in five questions omit the singing bird from the four names. Small practice groups draw extra names from the Field guide. Only selected birds supply the audio.
 
 Typed guesses and Multiple choice are scored automatically. If you use **Hint** and click a bird name in Recall, you can still mark **Got it** or **Missed**. Select **Next** or press Return to continue. Switch modes before answering to keep the current recording and round progress.
@@ -117,6 +123,10 @@ export STARTER_DIR="/path/to/Dawn Chorus.app/Contents/Resources"
 ./build.sh
 unset STARTER_DIR
 ```
+
+## Sharing a build
+
+Share the source so each person can download their own media. For a build without personal media, use a fresh clone with `STARTER_DIR` unset and no `Data/` folder. Check the app's Resources folder before distributing it. Keep API keys, downloaded catalogs, backups and user data private.
 
 ## Media credits
 

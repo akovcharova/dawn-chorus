@@ -119,7 +119,7 @@ struct Catalog {
     }
     return result
   }
-  func parse(_ input: String) -> (matches: [Taxon], unknown: [String]) {
+  @MainActor func parse(_ input: String) -> (matches: [Taxon], unknown: [String]) {
     if Self.looksLikePage(input) { return (pageSpecies(input), []) }
     var seen = Set<String>()
     var matches = [Taxon]()

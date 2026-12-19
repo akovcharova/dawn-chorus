@@ -31,3 +31,10 @@ XC*.json
 *.heic
 *.webp
 *.png
+# Local catalogs, activity, and private Git backups
+alpha-codes.json
+IBPAOU.zip
+IBP-AOS-list*.csv
+taxonomy.json
+Guesses.jsonl
+*.bundle

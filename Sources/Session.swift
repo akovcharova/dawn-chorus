@@ -61,6 +61,16 @@ func loadBirds(_ prefs: UserDefaults = .standard, birds: [Bird] = flock) -> Set<
   return available.isEmpty ? starters : available
 }
 @MainActor final class Session: ObservableObject {
+  enum CodeStatus { case idle, loading, ready, unavailable }
+  @Published private(set) var codeStatus = CodeStatus.idle
+  func loadCodes() async {
+    guard codeStatus == .idle || codeStatus == .unavailable else { return }
+    codeStatus = .loading
+    do {
+      BirdNames.install(try await AlphaCodes.load())
+      codeStatus = .ready
+    } catch { codeStatus = .unavailable }
+  }
   @Published private(set) var schedule = ReviewSchedule()
   var history: [Int: Memory] { schedule.birds }
   private let log: GuessLog

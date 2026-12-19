@@ -18,6 +18,24 @@ private struct FakeSongs: SongProvider {
     let expected = "NOCA AMRO MODO BCCH WTSP CARW EATO SOSP HOFI BAOR WOTH CHSP REVI".split(
       separator: " "
     ).map(String.init)
+    // Offline fixtures exercise code support without a downloaded catalog.
+    typed.active = [0]
+    typed.start()
+    typed.input = "Northern Cardinal"
+    typed.submitRecall()
+    assert(typed.correct && BirdNames.resolve("NOCA") == nil)
+    let sample = "SPEC,COMMONNAME,EXTRA\r\nBLJA,Blue Jay,\"a,b\"\r\nOU,Ou,x\r\n"
+    var codes = try AlphaCodes.parse(Data(sample.utf8))
+    assert(codes == ["BLJA": "Blue Jay"])
+    let cache = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: cache) }
+    try JSONEncoder().encode(codes).write(to: cache)
+    let restoredCodes = try await AlphaCodes.load(from: cache)
+    assert(restoredCodes == codes)
+    assert(
+      !FileManager.default.fileExists(atPath: root.appendingPathComponent("alpha-codes.json").path))
+    for (code, bird) in zip(expected, flock) { codes[code] = bird.name }
+    BirdNames.install(codes)
     assert(flock.map(\.code) == expected)
     let species =
       "norcar amerob moudov bkcchi whtspa carwre eastow sonspa houfin balori woothr chispa reevir"

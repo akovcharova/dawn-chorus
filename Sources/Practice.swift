@@ -109,7 +109,11 @@ struct Practice: View {
           }
         }
       } else {
-        Text("Enter a four-letter code or the full bird name.").foregroundStyle(pine.opacity(0.78))
+        Text(
+          game.codeStatus == .ready
+            ? "Enter a four-letter code or the full bird name."
+            : "Enter the full bird name. Four-letter codes are unavailable."
+        ).foregroundStyle(pine.opacity(0.78))
           .font(.system(size: 15))
       }
       if game.unknownGuess {
@@ -241,6 +245,7 @@ struct Practice: View {
         Spacer()
         modeSwitch.disabled(game.shown).help("Choose a mode before answering")
         Spacer()
+        if !game.collection.library.additions.isEmpty { TaxonomyCredit() }
         Button {
           game.stop()
           game.library = true

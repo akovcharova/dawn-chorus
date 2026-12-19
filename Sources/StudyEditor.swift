@@ -62,6 +62,7 @@ struct StudyEditor: View {
         Spacer()
         if step != .progress { Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction) }
       }
+      TaxonomyCredit()
       if !notice.isEmpty { Text(notice).foregroundStyle(rust) }
       switch step {
       case .entry: entry
@@ -211,6 +212,7 @@ struct StudyEditor: View {
     }.padding(16).frame(maxWidth: .infinity, alignment: .leading).background(
       pine.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
     if songs > 0 {
+      DownloadWarning(songs: songs)
       SecureField("Xeno-canto API key", text: $key).textFieldStyle(.roundedBorder)
       HStack {
         Toggle("Save in Keychain", isOn: $remember)

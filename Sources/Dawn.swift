@@ -13,7 +13,7 @@ import SwiftUI
           game.showImports || CommandLine.arguments.contains("--guide")
           || game.collection.songs(for: game.bird).isEmpty
         NSApp.activate(ignoringOtherApps: true)
-      }.onDisappear { game.stop() }
+      }.task { await game.loadCodes() }.onDisappear { game.stop() }
     }
     .defaultSize(width: 1496, height: 939)
     .windowResizability(.contentMinSize)

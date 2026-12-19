@@ -80,3 +80,22 @@ struct Key: ButtonStyle {
 
 // Use the property wrapper with Command Line Tools SDKs that lack SwiftUIMacros.
 typealias ViewState<Value> = SwiftUI.State<Value>
+
+struct TaxonomyCredit: View {
+  var body: some View {
+    Link("Taxonomy · eBird.org", destination: URL(string: "https://ebird.org/")!)
+      .font(.caption).foregroundStyle(pine.opacity(0.8)).buttonStyle(.plain)
+  }
+}
+
+struct DownloadWarning: View {
+  let songs: Int
+  var body: some View {
+    if songs >= 50 {
+      Text(
+        "Large download (up to \(songs) songs). Please choose smaller groups to reduce load on Xeno-canto."
+      )
+      .font(.callout).foregroundStyle(rust).fixedSize(horizontal: false, vertical: true)
+    }
+  }
+}

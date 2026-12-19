@@ -144,6 +144,7 @@ struct Profile: View {
         Image(systemName: "person.crop.circle").font(.title).foregroundStyle(rust)
         Text("Your progress").font(.system(size: 28, weight: .medium, design: .serif))
         Spacer()
+        if !game.collection.library.additions.isEmpty { TaxonomyCredit() }
         Button("Done") { game.profile = false }.keyboardShortcut(.defaultAction).tint(pine)
       }
       Text("Multiple choice").font(.headline)
