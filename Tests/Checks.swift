@@ -327,6 +327,54 @@ private struct FakeSongs: SongProvider {
       comName: "Superb Fairywren", sciName: "Malurus cyaneus", speciesCode: "supfai1",
       familyComName: "Fairywrens")
     let catalog = Catalog([blackbird, other], library: flock)
+    let merlin = Taxon(
+      comName: "Merlin", sciName: "Falco columbarius", speciesCode: "merlin",
+      familyComName: "Falcons")
+    let pageCatalog = Catalog([blackbird, merlin], library: flock)
+    let page = """
+      eBird • Bird List
+      Explore
+      Sign in
+      November
+      1. Northern CardinalCardinalis cardinalis
+      3\tAmerican Robin\tTurdus migratorius\t11 Nov 2026
+      Jane Merlin
+      4 Black‑capped Chickadee (Poecile atricapillus)
+      Eurasian Blackbird
+      Turdus merula
+      12 Nov 2026
+      AMRO
+      MODO
+      Merlin Bird ID
+      """
+    let hotspot = """
+      1. [**Northern Cardinal**](https://ebird.org/species/norcar/L166149)
+      Count:14
+      Date:[30 Nov 2026](https://ebird.org/checklist/S123)
+      Observer:Merlin
+      Location:Wood Thrush Trail
+      2. [**House Finch**](https://ebird.org/species/houfin/L166149)
+      """
+    assert(pageCatalog.parse(hotspot).matches.map(\.id) == ["norcar", "houfin"])
+    let simple = pageCatalog.parse(
+      "House Finch\nCount:1\nLocation:Wood Thrush Trail\nNorthern Cardinal")
+    assert(simple.unknown.isEmpty && simple.matches.map(\.id) == ["houfin", "norcar"])
+    let birdsFromPage = pageCatalog.parse(page)
+    assert(birdsFromPage.matches.map(\.id) == ["norcar", "amerob", "bkcchi", "eurbla"])
+    assert(birdsFromPage.unknown.isEmpty)
+    assert(pageCatalog.pageSpecies("Merlin\nMerlin Bird ID").map(\.id) == ["merlin"])
+    let links = """
+      <a href="https://ebird.org/species/amerob?yr=cur">Robin</a>
+      <a href='/species/amerob'>media</a><a href="/canada/species/norcar">Cardinal</a>
+      <a href="https://example.com/species/moudov">Other</a>
+      """
+    assert(
+      pageCatalog.pageSpecies("American Robin\nWood Thrush", html: links).map(\.id) == [
+        "amerob", "norcar", "woothr",
+      ])
+    assert(
+      pageCatalog.parse("https://ebird.org/hotspot/L166149/bird-list?yr=cur&m=11").matches.isEmpty)
+    print("Passed eBird plain text, formatted links, deduplication and navigation filtering.")
     let parsed = catalog.parse(
       " NOCA\r\nEurasian blackbird\nTurdus merula\n\nNot a match\n Northern Cardinal ")
     assert(parsed.matches.map(\.id) == ["norcar", "eurbla"] && parsed.unknown == ["Not a match"])

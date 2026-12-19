@@ -18,6 +18,14 @@ Learn bird songs by ear on a Mac. Start with five Eastern US birds or bring a li
 
 To launch from Finder, press Command-Shift-G in the project folder and enter `.build`. You can copy Dawn Chorus.app into Applications. After rebuilding, replace that copy to get the new version.
 
+## Copy a bird list from eBird
+
+1. On an eBird hotspot’s **Bird List** page, choose your date filters and let the list load. Click inside the page and press **⌘A**, then **⌘C**.
+2. Open **Field guide → New set**, give it a name and click **Paste eBird page**. Dawn Chorus reads the copied names and species links locally. You can also paste with **⌘V** in the text box and let **Review birds** extract names from the text.
+3. Check the matches by family before confirming. Only copied content is available. If the page has more results, copy each page and use the button again to append. Duplicates merge on review.
+
+Copy the page contents rather than the address. Navigation and unmatched text are skipped for page imports. Check for missing names or incidental matches, especially when the page includes observer names or unusual taxa.
+
 ## Make your own study set
 
 Choose **Field guide → New set**. Name your set and paste one bird per line, or choose **Open text file** for a UTF-8 plain text file. For example,

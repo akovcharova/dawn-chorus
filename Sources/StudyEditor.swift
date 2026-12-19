@@ -83,7 +83,20 @@ struct StudyEditor: View {
   }
   @ViewBuilder private var entry: some View {
     TextField("Set name, e.g. Backyard favorites", text: $name).textFieldStyle(.roundedBorder)
-    Text("Paste one bird per line. Use English or scientific names, or a known four-letter code.")
+    Text("Copy the whole eBird bird list (⌘A, ⌘C) and paste here (⌘V), or enter one bird per line.")
+    Button("Paste eBird page") {
+      guard let catalog else { return }
+      let board = NSPasteboard.general
+      let birds = catalog.pageSpecies(
+        board.string(forType: .string) ?? "", html: board.string(forType: .html) ?? "")
+      guard !birds.isEmpty else {
+        notice = "No birds found. Copy the page contents, not the address."
+        return
+      }
+      let names = birds.map(\.comName).joined(separator: "\n")
+      input = input.isEmpty ? names : input + "\n" + names
+      notice = "Added \(birds.count) species from the clipboard. Duplicates are merged on review."
+    }.disabled(catalog == nil)
     TextEditor(text: $input).font(.body).padding(6).background(
       .white, in: RoundedRectangle(cornerRadius: 8))
     if offline {
@@ -118,6 +131,10 @@ struct StudyEditor: View {
           return
         }
         (matches, unknown) = catalog.parse(input)
+        if matches.isEmpty && Catalog.looksLikePage(input) {
+          notice = "No birds found. Copy the loaded page and try Paste eBird page."
+          return
+        }
         selected = Set(matches.map(\.id))
         notice = ""
         step = .review
