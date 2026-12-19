@@ -41,3 +41,7 @@ Guesses.jsonl
 
 # Local planning notes
 /plans/
+
+# GitHub release assets
+*.dmg
+*.dmg.sha256

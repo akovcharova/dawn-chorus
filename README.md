@@ -2,25 +2,28 @@
 
 Learn bird songs by ear on a Mac. Try the suggested set of 13 Eastern US birds or bring a list from anywhere in the world. Each study set draws on the same local collection of photos and recordings. Once the songs are downloaded, you can practice offline.
 
-## License and data use
+## Install on a Mac
 
-The original code, documentation and artwork are available under the [MIT license](LICENSE). This app is configured for personal, noncommercial study. [eBird.org](https://ebird.org/) supplies taxonomy data and requires prior written permission for commercial API use. Individual recordings and photos have separate licenses. Read the [third-party notices](THIRD_PARTY_NOTICES.md) before reusing the data or distributing a build.
+**[Download Dawn Chorus 2.3 for Mac](https://github.com/akovcharova/dawn-chorus/releases/download/v2.3/Dawn-Chorus-2.3.dmg)** · [All releases](https://github.com/akovcharova/dawn-chorus/releases)
 
-## Quick start
+The universal app targets macOS Sonoma 14 or later on Apple Silicon and Intel Macs. You don't need Xcode or Terminal.
 
-1. Get a [Xeno-canto API key](https://xeno-canto.org/account) with your own account. Keep it private. No eBird key is required.
-2. Download the repository ZIP and unzip it, or clone the repository. On a Mac with recent Apple Command Line Tools and Swift 6, open Terminal in the project folder and run the commands below. If you need the tools, run `xcode-select --install` first and wait for installation to finish.
+1. Open **Dawn-Chorus-2.3.dmg** in Downloads.
+2. Drag **Dawn Chorus** onto the **Applications** folder in the installer window. If you're updating, quit Dawn Chorus first and replace the older copy.
+3. Eject the Dawn Chorus disk image in Finder. Open **Dawn Chorus** from Applications.
 
-   ```sh
-   ./build.sh
-   open ".build/Dawn Chorus.app"
-   ```
+### If macOS can't verify the developer
 
-3. In **Field guide**, choose **Beginner set** for 13 Eastern US birds with mnemonics and listening tips, or **New set** to bring your own list. Edit the name or list if you like, then choose **Review birds**.
-4. Check the selection, click **Review downloads**, enter your key and choose **Save & download**. The app looks for a photo and up to three Xeno-canto songs per bird. Size estimates vary with recording length. Start small. The app warns at 50 or more requested songs to help avoid bulk downloads.
-5. Choose **Study now**, then **Play song**. Try **Multiple choice** for your first round. The quiz uses only birds with playable recordings in your selection.
+This free build is ad-hoc signed and hasn't been notarized by Apple. Only proceed if you trust this project and downloaded the DMG from the release linked above.
 
-To launch from Finder, press Command-Shift-G in the project folder and enter `.build`. You can copy Dawn Chorus.app into Applications. After rebuilding, replace that copy to get the new version.
+After trying to open the app, go to **System Settings → Privacy & Security**. Scroll to **Security**, click **Open Anyway** for Dawn Chorus, then confirm. If macOS reports malware or a damaged app, stop. See [Apple's instructions for opening apps safely](https://support.apple.com/en-us/102445).
+
+## Start your first quiz
+
+1. Get a [Xeno-canto API key](https://xeno-canto.org/account) with your own account. Keep it private. No eBird key is required. You'll need internet for the first downloads.
+2. In **Field guide**, choose **Beginner set** for 13 Eastern US birds with mnemonics and listening tips, or **New set** to bring your own list. Choose **Review birds** and select the birds you want.
+3. Click **Review downloads**, enter your key and choose **Save & download**. The app looks for one photo and up to three songs per bird. Start small. The app warns at 50 or more requested songs to help avoid bulk downloads.
+4. Choose **Study now**, then **Play song**. Try **Multiple choice** for your first round. The quiz uses only birds with playable recordings in your selection.
 
 ## Copy a bird list from eBird
 
@@ -94,7 +97,7 @@ To fill the gaps, open **Field guide → Xeno-canto**, enter your API key and se
 
 ## Build on macOS
 
-The app uses SwiftUI and AVFoundation. Run the offline tests before rebuilding.
+To build from source, clone the repository or unzip the source archive. Use a Mac with recent Apple Command Line Tools and Swift 6. Run `xcode-select --install` if you need the tools. Run the following commands in Terminal from the project directory.
 
 ```sh
 ./build.sh test
@@ -112,9 +115,17 @@ All photos and songs use the same in-app download process. The build ignores old
 
 The separate **Field guide → Xeno-canto** panel fills missing songs across the entire library or finds replacements for deleted clips. Use **Edit set** for downloads limited to one set.
 
+## Create a DMG
+
+Run `./make-dmg.sh` on macOS with Python 3.9 or newer and a Swift toolchain that supports both Mac architectures. The script installs [dmgbuild](https://github.com/dmgbuild/dmgbuild) in a local virtual environment under `.build/`, runs the tests, builds the universal app, and verifies the mounted disk image. The DMG and SHA-256 checksum are written to `.build/`.
+
 ## Sharing a build
 
-Builds contain the beginner list, listening guide and app icon. Each person downloads their own photos and recordings. Keep API keys, downloaded catalogs, backups and user data private.
+Builds contain the beginner list, listening guide, app icon and license notices. Each person downloads their own photos and recordings. Keep API keys, downloaded catalogs, backups and user data private.
+
+## License and data use
+
+The original code, documentation and artwork are available under the [MIT license](LICENSE). This app is configured for personal, noncommercial study. [eBird.org](https://ebird.org/) supplies taxonomy data and requires prior written permission for commercial API use. Individual recordings and photos have separate licenses. Read the [third-party notices](THIRD_PARTY_NOTICES.md) before reusing the data or distributing a build.
 
 ## Media credits
 
