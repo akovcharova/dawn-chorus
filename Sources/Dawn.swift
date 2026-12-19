@@ -8,10 +8,10 @@ import SwiftUI
       Practice(game: game).preferredColorScheme(.light).onAppear {
         NSApp.setActivationPolicy(.regular)
         game.start()
-        game.showImports =
-          CommandLine.arguments.contains("--import")
+        game.showImports = CommandLine.arguments.contains("--import")
+        game.library =
+          game.showImports || CommandLine.arguments.contains("--guide")
           || game.collection.songs(for: game.bird).isEmpty
-        game.library = game.showImports || CommandLine.arguments.contains("--guide")
         NSApp.activate(ignoringOtherApps: true)
       }.onDisappear { game.stop() }
     }

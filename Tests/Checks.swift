@@ -320,6 +320,49 @@ private struct FakeSongs: SongProvider {
     assert(days[9].score.total == 2 && days[9].score.right == 1)
     assert(Set(days.map(\.id)).count == 10)
     assert(DailyAccuracy.lastTen([]).allSatisfy { $0.score.total == 0 })
+    let blackbird = Taxon(
+      comName: "Eurasian Blackbird", sciName: "Turdus merula", speciesCode: "eurbla",
+      familyComName: "Thrushes and Allies")
+    let other = Taxon(
+      comName: "Superb Fairywren", sciName: "Malurus cyaneus", speciesCode: "supfai1",
+      familyComName: "Fairywrens")
+    let catalog = Catalog([blackbird, other], library: flock)
+    let parsed = catalog.parse(
+      " NOCA\r\nEurasian blackbird\nTurdus merula\n\nNot a match\n Northern Cardinal ")
+    assert(parsed.matches.map(\.id) == ["norcar", "eurbla"] && parsed.unknown == ["Not a match"])
+    let prefs = UserDefaults(suiteName: "test." + UUID().uuidString)!
+    let sets = Session(prefs: prefs, logURL: typedLog)
+    let first = sets.saveSet(name: "Mixed", taxa: parsed.matches, editing: nil)
+    let mixed = sets.currentSet!
+    assert(first.first?.id == 0 && sets.active.count == 2)
+    let second = sets.saveSet(name: "World", taxa: [blackbird, other], editing: nil)
+    assert(second.first?.id == first.last?.id && sets.birds.count == flock.count + 2)
+    let reopened = Session(prefs: prefs, logURL: typedLog)
+    assert(reopened.currentSet?.name == "World" && reopened.active == sets.active)
+    reopened.start()
+    assert(second.contains { $0.id == reopened.bird.id })
+    reopened.input = second.first { $0.id != reopened.bird.id }!.name
+    reopened.submitRecall()
+    assert(reopened.shown && !reopened.correct)
+    reopened.advanceChoice(autoplay: false)
+    reopened.input = reopened.bird.name.lowercased()
+    reopened.submitRecall()
+    assert(reopened.shown && reopened.correct)
+    reopened.study(mixed)
+    assert(reopened.active == mixed.members && reopened.total == 0)
+    _ = reopened.saveSet(name: "Renamed", taxa: [other], editing: mixed.id)
+    assert(reopened.collection.library.sets.count == 2 && reopened.bird.latin == other.sciName)
+    reopened.forgetSet(mixed.id)
+    assert(reopened.currentSet == nil && reopened.birds.count == flock.count + 2)
+    let scoped = reopened.collection
+    scoped.tracks = []
+    scoped.key = "test"
+    scoped.fetch(scope: [flock[0]], provider: FakeSongs(options: [clean]))
+    await scoped.task?.value
+    assert(scoped.tracks.count == 1 && scoped.tracks.first?.species == 0)
+    print(
+      "Passed import, duplicate handling, scoped download, saved sets, shared library and international Recall."
+    )
     print(
       "Passed daily accuracy, quiz length, rolling review windows, automatic scoring, profile history, recall ratings, both modes, flags, replacement, rotation, bird selection, assets and 100 practice rounds."
     )

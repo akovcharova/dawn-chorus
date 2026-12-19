@@ -5,7 +5,15 @@ let root = Bundle.main.resourceURL!
 struct Bird: Codable, Identifiable {
   var id: Int, name: String, latin: String, note: String, phrase: String, credits: String
   let eBirdURL: URL
-  var photoURL: URL { root.appendingPathComponent("\(id).jpg") }
+  var family: String?
+  var photoURL: URL {
+    let bundled = root.appendingPathComponent("\(id).jpg")
+    return FileManager.default.fileExists(atPath: bundled.path) ? bundled : localPhoto
+  }
+  var localPhoto: URL {
+    songFolder.deletingLastPathComponent().appendingPathComponent("Photos/\(id).jpg")
+  }
+  var hasPhoto: Bool { FileManager.default.fileExists(atPath: photoURL.path) }
   var photo: Image {
     if let image = NSImage(contentsOf: photoURL) {
       return Image(nsImage: image)
@@ -23,7 +31,7 @@ enum BirdNames {
   private static let names = try! JSONDecoder().decode(
     [String: String].self,
     from: Data(contentsOf: root.appendingPathComponent("alpha-codes.json")))
-  private static func normalized(_ name: String) -> String {
+  static func normalized(_ name: String) -> String {
     name.folding(
       options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US_POSIX")
     )

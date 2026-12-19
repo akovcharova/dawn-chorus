@@ -44,9 +44,8 @@ struct Candidate {
     guard ["mp3", "wav", "m4a", "flac"].contains(ext) else { return nil }
     let seconds = field("length").split(separator: ":").reduce(0) { $0 * 60 + (Int($1) ?? 0) }
     guard seconds >= 6 && seconds <= 100 else { return nil }
-    let east = (Double(field("lon")) ?? -180) > -95
     rank =
-      (east ? 10 : 0) + (kind == "song" ? 6 : 0) + (q == "A" ? 4 : 0) + (seconds <= 45 ? 2 : 0)
+      (kind == "song" ? 6 : 0) + (q == "A" ? 4 : 0) + (seconds <= 45 ? 2 : 0)
       + (ext == "mp3" ? 1 : 0)
     // Prefer isolated songs to recordings with other species in the background.
     if let also = x["also"] as? [String], also.contains(where: { !$0.isEmpty }) { rank -= 35 }
@@ -85,7 +84,7 @@ final class XCClient: NSObject, SongProvider, URLSessionTaskDelegate, @unchecked
   }
   func search(_ bird: Bird, key: String) async throws -> [Candidate] {
     var parts = URLComponents(string: "https://xeno-canto.org/api/3/recordings")!
-    let query = "sp:\"\(bird.latin)\" cnt:\"United States\" type:song q:\">C\""
+    let query = "sp:\"\(bird.latin)\" type:song q:\">C\""
     parts.queryItems = [
       URLQueryItem(name: "query", value: query), URLQueryItem(name: "per_page", value: "250"),
       URLQueryItem(name: "key", value: key),
@@ -114,9 +113,19 @@ final class XCClient: NSObject, SongProvider, URLSessionTaskDelegate, @unchecked
 }
 @MainActor final class CollectionModel: ObservableObject {
   private let prefs: UserDefaults
+  @Published var library: BirdLibrary {
+    didSet {
+      if let data = try? JSONEncoder().encode(library) { prefs.set(data, forKey: "birdLibrary") }
+    }
+  }
+  var birds: [Bird] { library.birds }
   @Published private(set) var flags: Set<String>
   init(prefs: UserDefaults = .standard) {
     self.prefs = prefs
+    library =
+      prefs.data(forKey: "birdLibrary").flatMap {
+        try? JSONDecoder().decode(BirdLibrary.self, from: $0)
+      } ?? BirdLibrary()
     flags = Set(prefs.stringArray(forKey: "flaggedClips") ?? [])
   }
   func mark(_ url: URL, flagged: Bool) {
@@ -139,9 +148,9 @@ final class XCClient: NSObject, SongProvider, URLSessionTaskDelegate, @unchecked
   func needed(for bird: Bird) -> Int {
     max(0, 3 + (bird.hasStarter ? 1 : 0) - songs(for: bird).count)
   }
-  var missing: Int { flock.reduce(0) { $0 + needed(for: $1) } }
+  var missing: Int { birds.reduce(0) { $0 + needed(for: $1) } }
   var replacements: Int {
-    flock.reduce(0) { $0 + min(needed(for: $1), excluded(for: $1).count) }
+    birds.reduce(0) { $0 + min(needed(for: $1), excluded(for: $1).count) }
   }
   func accepts(_ candidate: Candidate) -> Bool {
     !flagged(candidate.record.url) && !tracks.contains { $0.id == candidate.record.id }
@@ -150,10 +159,13 @@ final class XCClient: NSObject, SongProvider, URLSessionTaskDelegate, @unchecked
   @Published var busy = false
   @Published var message = ""
   var task: Task<Void, Never>?
-  func fetch(replaceOnly: Bool = false, provider: any SongProvider = XCClient.shared) {
+  func fetch(
+    scope: [Bird]? = nil, photos: Bool = false, replaceOnly: Bool = false,
+    provider: any SongProvider = XCClient.shared
+  ) {
     let secret = key.trimmingCharacters(in: .whitespacesAndNewlines)
     key = ""
-    guard !secret.isEmpty && !busy else { return }
+    guard (!secret.isEmpty || photos) && !busy else { return }
     busy = true
     task = Task {
       defer {
@@ -161,7 +173,16 @@ final class XCClient: NSObject, SongProvider, URLSessionTaskDelegate, @unchecked
         task = nil
       }
       do {
-        for b in flock {
+        var allowPhotos = photos
+        for b in scope ?? birds {
+          try Task.checkCancellation()
+          if allowPhotos && !b.hasPhoto {
+            message = "Finding a photo of " + b.name + "…"
+            do { try await Commons.download(b) } catch ImportIssue.limit {
+              allowPhotos = false
+            } catch { try Task.checkCancellation() }
+          }
+          if secret.isEmpty { continue }
           let limit = replaceOnly ? min(needed(for: b), excluded(for: b).count) : needed(for: b)
           guard limit > 0 else { continue }
           var remaining = limit
@@ -186,14 +207,21 @@ final class XCClient: NSObject, SongProvider, URLSessionTaskDelegate, @unchecked
             remaining -= 1
           }
         }
-        if replaceOnly {
+        if photos {
+          let incomplete = (scope ?? birds).filter { !$0.hasPhoto || needed(for: $0) > 0 }
+          message =
+            incomplete.isEmpty
+            ? "Your study set is ready offline."
+            : "Missing photos or songs for " + incomplete.map(\.name).joined(separator: ", ")
+              + ". Retry later via Edit set."
+        } else if replaceOnly {
           message =
             replacements == 0
             ? "Replacements ready. Flagged clips stay out of practice."
             : "Some replacements are still missing. Try again later."
         } else {
           message =
-            missing == 0
+            (scope ?? birds).allSatisfy { needed(for: $0) == 0 }
             ? "All songs are ready offline." : "Some songs are still missing. Try again later."
         }
       } catch ImportIssue.key {

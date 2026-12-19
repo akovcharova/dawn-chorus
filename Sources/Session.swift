@@ -55,9 +55,9 @@ struct ReviewSchedule: Codable {
   }
 }
 let starters = Set(flock.prefix(5).map(\.id))
-let everyBird = Set(flock.map(\.id))
-func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
-  let available = Set(prefs.array(forKey: "practiceBirds") as? [Int] ?? []).intersection(everyBird)
+func loadBirds(_ prefs: UserDefaults = .standard, birds: [Bird] = flock) -> Set<Int> {
+  let available = Set(prefs.array(forKey: "practiceBirds") as? [Int] ?? []).intersection(
+    birds.map(\.id))
   return available.isEmpty ? starters : available
 }
 @MainActor final class Session: ObservableObject {
@@ -92,14 +92,19 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
 
   func submitRecall() {
     guard mode == .recall, !shown, total < roundLength else { return }
-    guard let match = BirdNames.resolve(input) else {
+    let resolved = BirdNames.resolve(input)
+    let name = BirdNames.normalized(resolved?.name ?? input)
+    let match = birds.first {
+      BirdNames.normalized($0.name) == name || BirdNames.normalized($0.latin) == name
+    }
+    guard let answer = match?.name ?? resolved?.name else {
       unknownGuess = true
       return
     }
     unknownGuess = false
     typedAnswer = true
-    guess = match.name
-    correct = match.code == bird.code
+    guess = answer
+    correct = match?.id == bird.id
     recordResult(correct)
     shown = true
   }
@@ -115,9 +120,9 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
 
   // Keep both lists stable when switching modes or replaying the same question.
   func prepareChoices(omitAnswer: Bool = Int.random(in: 0..<5) == 0) {
-    let others = flock.filter { active.contains($0.id) && $0.id != bird.id }.shuffled()
+    let others = birds.filter { active.contains($0.id) && $0.id != bird.id }.shuffled()
     recallChoices = ([bird] + others.prefix(3)).shuffled()
-    let outsideGroup = flock.filter { !active.contains($0.id) && $0.id != bird.id }.shuffled()
+    let outsideGroup = birds.filter { !active.contains($0.id) && $0.id != bird.id }.shuffled()
     let candidates = others + outsideGroup
     multipleChoices = ((omitAnswer ? [] : [bird]) + candidates.prefix(omitAnswer ? 4 : 3))
       .shuffled()
@@ -150,12 +155,42 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
   @Published var tried = false
   @Published var guess: String?
   @Published var showImports = false
-  @Published var active = loadBirds()
-  var upcoming: [Bird] { Array(flock.filter { !active.contains($0.id) }.prefix(2)) }
+  @Published var active: Set<Int>
+  var birds: [Bird] { collection.birds }
+  var currentSet: StudySet? {
+    collection.library.sets.first { $0.id == collection.library.selected }
+  }
+  func study(_ set: StudySet) {
+    collection.library.selected = set.id
+    active = set.members
+    preferences.set(active.sorted(), forKey: "practiceBirds")
+    before = nil
+    start()
+  }
+  func saveSet(name: String, taxa: [Taxon], editing: UUID?) -> [Bird] {
+    var library = collection.library
+    let selected = library.include(taxa)
+    let set = StudySet(id: editing ?? UUID(), name: name, members: Set(selected.map(\.id)))
+    if let index = library.sets.firstIndex(where: { $0.id == set.id }) {
+      library.sets[index] = set
+    } else {
+      library.sets.append(set)
+    }
+    collection.library = library
+    study(set)
+    return selected
+  }
+  func forgetSet(_ id: UUID) {
+    collection.library.sets.removeAll { $0.id == id }
+    if collection.library.selected == id { collection.library.selected = nil }
+    objectWillChange.send()
+  }
+  var upcoming: [Bird] { Array(birds.filter { !active.contains($0.id) }.prefix(2)) }
   var before: Set<Int>?
   func change(_ birds: Set<Int>, prefs: UserDefaults = .standard) {
-    guard !birds.isEmpty, birds.isSubset(of: everyBird), birds != active else { return }
+    guard !birds.isEmpty, birds.isSubset(of: self.birds.map(\.id)), birds != active else { return }
     if before == nil { before = active }
+    collection.library.selected = nil
     active = birds
     prefs.set(birds.sorted(), forKey: "practiceBirds")
   }
@@ -168,6 +203,9 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
     // A shorter setting must never discard completed answers or reopen a finished round.
     if total < roundLength && quizLength > total { roundLength = quizLength }
     if let justFlagged, !collection.flagged(justFlagged) { self.justFlagged = nil }
+    if !shown && justFlagged == nil && collection.songs(for: bird).isEmpty && before == nil {
+      next()
+    }
     guard let original = before else { return }
     before = nil
     guard original != active else { return }
@@ -203,6 +241,7 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
     }
     mode = PlayMode(rawValue: prefs.string(forKey: "playMode") ?? "") ?? .recall
     collection = CollectionModel(prefs: prefs)
+    active = loadBirds(prefs, birds: collection.birds)
     do { schedule = try ReviewSchedule.load(prefs, log: log) } catch { logError = true }
   }
   @Published var selected: URL?
@@ -303,7 +342,7 @@ func loadBirds(_ prefs: UserDefaults = .standard) -> Set<Int> {
     guess = nil
     correct = false
     guard total < roundLength else { return }
-    let group = flock.filter { active.contains($0.id) }
+    let group = birds.filter { active.contains($0.id) }
     let playable = group.filter { !collection.songs(for: $0).isEmpty }
     let pool = playable.isEmpty ? group : playable
     bird =

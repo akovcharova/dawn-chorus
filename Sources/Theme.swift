@@ -77,3 +77,6 @@ struct Key: ButtonStyle {
       .opacity(configuration.isPressed ? 0.6 : 1)
   }
 }
+
+// Use the property wrapper with Command Line Tools SDKs that lack SwiftUIMacros.
+typealias ViewState<Value> = SwiftUI.State<Value>

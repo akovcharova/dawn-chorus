@@ -8,8 +8,12 @@ struct Attempt: Codable, Identifiable {
   let choice: Int?
   let correct: Bool
 
-  var answer: String { flock.first { $0.id == species }?.name ?? "Unknown bird" }
-  var picked: String { flock.first { $0.id == choice }?.name ?? "None of the above" }
+  func answer(in birds: [Bird]) -> String {
+    birds.first { $0.id == species }?.name ?? "Unknown bird"
+  }
+  func picked(in birds: [Bird]) -> String {
+    birds.first { $0.id == choice }?.name ?? "None of the above"
+  }
 }
 
 struct GuessLog {
@@ -183,7 +187,7 @@ struct Profile: View {
             switch game.section {
             case .bird:
               let groups = Dictionary(grouping: results, by: \.species)
-              ForEach(flock) { bird in
+              ForEach(game.birds) { bird in
                 if let entries = groups[bird.id] {
                   row(bird.name, entries)
                   Divider()
@@ -202,8 +206,8 @@ struct Profile: View {
                     .foregroundStyle(item.correct ? pine : rust).font(.title2)
                     .accessibilityLabel(item.correct ? "Correct" : "Incorrect")
                   VStack(alignment: .leading, spacing: 4) {
-                    Text(item.answer).font(.headline)
-                    Text("You chose \(item.picked)").font(.callout)
+                    Text(item.answer(in: game.birds)).font(.headline)
+                    Text("You chose \(item.picked(in: game.birds))").font(.callout)
                   }
                   Spacer()
                   Text(item.date.formatted(date: .abbreviated, time: .shortened)).font(.caption)

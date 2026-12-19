@@ -97,7 +97,7 @@ struct Practice: View {
         .padding(.bottom, 34)
         .overlay(alignment: .bottom) { flagButton.frame(height: 22) }
         .padding(.bottom, min(72, max(16, (height - 500) * 0.24)))
-      if game.mode == .recall && game.hint && game.active.count == 1 {
+      if game.mode == .recall && game.hint && game.active.count == 1 && !game.bird.phrase.isEmpty {
         Text(game.bird.phrase).font(.title3).foregroundStyle(rust)
       } else if game.showChoices {
         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
@@ -189,15 +189,17 @@ struct Practice: View {
         Text(game.bird.code).font(.system(.body, design: .monospaced).bold()).foregroundStyle(rust)
         Text(game.bird.latin).italic()
       }
-      Divider()
-      Text("“\(game.bird.phrase)”").font(.system(size: 23, weight: .medium, design: .serif))
-        .foregroundStyle(rust)
-      Text(
-        game.selected != nil && game.selected != game.bird.audio
-          ? game.bird.note.components(separatedBy: " A chickadee sings")[0].components(
-            separatedBy: " Other birds sing")[0] : game.bird.note
-      ).font(.system(size: 16)).lineSpacing(3).fixedSize(
-        horizontal: false, vertical: true)
+      if !game.bird.phrase.isEmpty {
+        Divider()
+        Text("“\(game.bird.phrase)”").font(.system(size: 23, weight: .medium, design: .serif))
+          .foregroundStyle(rust)
+        Text(
+          game.selected != nil && game.selected != game.bird.audio
+            ? game.bird.note.components(separatedBy: " A chickadee sings")[0].components(
+              separatedBy: " Other birds sing")[0] : game.bird.note
+        ).font(.system(size: 16)).lineSpacing(3).fixedSize(
+          horizontal: false, vertical: true)
+      }
       controls
       Spacer(minLength: 0)
       if game.answeredInChoice || game.typedAnswer {
@@ -265,9 +267,10 @@ struct Practice: View {
               } label: {
                 HStack(spacing: 5) {
                   tag(
-                    "Eastern US   /   \(game.active.count) "
+                    "\(game.currentSet?.name ?? "Practice")   /   \(game.active.count) "
                       + (game.active.count == 1 ? "bird" : "birds")
                   )
+                  .lineLimit(1)
                   Image(systemName: "slider.horizontal.3").foregroundStyle(rust)
                 }
               }.buttonStyle(.plain).help("Choose practice birds")
@@ -283,6 +286,15 @@ struct Practice: View {
             }
             if game.total >= game.roundLength {
               summary
+            } else if !game.shown && game.collection.songs(for: game.bird).isEmpty
+              && game.justFlagged == nil
+            {
+              Spacer()
+              Text("No songs ready").font(.title)
+              Text("Download songs or choose another set in the Field guide.")
+                .multilineTextAlignment(.center)
+              Button("Field guide") { game.library = true }.buttonStyle(Key()).frame(width: 190)
+              Spacer()
             } else if game.shown {
               answer(compact: area.size.height < 620)
             } else {
