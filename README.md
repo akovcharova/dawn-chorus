@@ -1,12 +1,47 @@
 # Dawn Chorus
 
-A native SwiftUI app for learning 13 Eastern US birds by ear. Choose between Recall and Multiple choice. The Field guide lets you pick individual species or add two at a time.
+Learn bird songs by ear on a Mac. Start with five Eastern US birds or bring a list from anywhere in the world. Each study set draws on the same local collection of photos and recordings. Once the songs are downloaded, you can practice offline.
+
+## Quick start
+
+1. Get a [Xeno-canto API key](https://xeno-canto.org/account) with your own account. Keep it private. No eBird key is required.
+2. Download the repository ZIP and unzip it, or clone the repository. On a Mac with recent Apple Command Line Tools and Swift 6, open Terminal in the project folder and run the commands below. If you need the tools, run `xcode-select --install` first and wait for installation to finish.
+
+   ```sh
+   ./build.sh
+   open ".build/Dawn Chorus.app"
+   ```
+
+3. A fresh checkout has no songs or photos. In **Field guide**, choose **Save selection** for the first five birds. Give the set a name, such as **Backyard**, and choose **Review birds**.
+4. Check the selection, click **Review downloads**, enter your key and choose **Save & download**. The app looks for a photo and up to three Xeno-canto songs per bird. Size estimates vary with recording length.
+5. Choose **Study now**, then **Play song**. Try **Multiple choice** for your first round. The quiz uses only birds with playable recordings in your selection.
+
+To launch from Finder, press Command-Shift-G in the project folder and enter `.build`. You can copy Dawn Chorus.app into Applications. After rebuilding, replace that copy to get the new version.
+
+## Make your own study set
+
+Choose **Field guide → New set**. Name your set and paste one bird per line, or choose **Open text file** for a UTF-8 plain text file. For example,
+
+```text
+Northern Cardinal
+American Robin
+Blue Jay
+Wood Thrush
+Red-eyed Vireo
+```
+
+- **Review birds** groups matches by family. Choose whole families or individual birds. Blank lines and duplicates are ignored. Go back to fix unmatched names, or continue to skip them.
+- Use eBird English names or scientific names such as `Turdus merula`. The bundled North American code list also supports entries like `AMRO`. For international birds, use full names. Imported birds may have no mnemonic.
+- **Review downloads** counts only missing media. Choose **Save without downloading** to prepare a set offline. To resume a partial download, select the set, choose **Edit set**, and review it again. Some species have no suitable song or photo. A missing picture uses a bird icon.
+- Switch saved sets with the menu beside **New set**. Switching starts a fresh round. **Edit set** changes the saved list. Using the individual switches creates a temporary selection you can save separately. The trash button removes only the set. Your files and review history stay in the library.
+
+The first list import needs internet to cache the [eBird species catalog](https://api.ebird.org/v2/ref/taxonomy/ebird?fmt=json&cat=species). Matching runs locally. Without that catalog you can still select birds in your library. Downloading media sends species lookups to Wikipedia, Wikimedia Commons and Xeno-canto. Only Xeno-canto receives your API key. **Save in Keychain** is optional. Use **Use saved key** or **Forget key** on the download screen when songs are missing.
 
 ## Practice modes
 
 Use the switch at the top of the window. The app remembers your choice.
 
-- **Recall** accepts a four-letter bird code or full English name. Type `AMRO` or `American Robin`, then press Return or click **Check**. Capitalization, hyphens and spaces in names are optional. Unknown entries let you retry. Any recognized answer is scored immediately, including a bird outside the practice group. Find the codes in the Field guide.
+- **Recall** accepts a four-letter bird code or full English name. Type `AMRO` or `American Robin`, then press Return or click **Check**. Capitalization, hyphens and spaces in names are optional. Unknown entries let you retry. A recognized answer is scored immediately. Recall recognizes library names and the bundled code list. Find the codes in the Field guide.
 - **Multiple choice** shows four species and **None of the above** immediately. About one in five questions omit the singing bird from the four names. Small practice groups draw extra names from the Field guide. Only selected birds supply the audio.
 
 Typed guesses and Multiple choice are scored automatically. If you use **Hint** and click a bird name in Recall, you can still mark **Got it** or **Missed**. Select **Next** or press Return to continue. Switch modes before answering to keep the current recording and round progress.
@@ -37,7 +72,7 @@ To fill the gaps, open **Field guide → Xeno-canto**, enter your API key and se
 
 ## Build on macOS
 
-Use a recent Xcode or Command Line Tools installation with Swift 6. The app uses SwiftUI and AVFoundation and has no third-party dependencies.
+The app uses SwiftUI and AVFoundation. Run the offline tests before rebuilding.
 
 ```sh
 ./build.sh test
@@ -45,11 +80,13 @@ Use a recent Xcode or Command Line Tools installation with Swift 6. The app uses
 open ".build/Dawn Chorus.app"
 ```
 
-The app is signed locally for development. Tests cover bird selection, the review queue, recording rotation and bundled resources. They run without network access or an API key.
+The app is signed locally for development. Tests cover list matching, study sets, scoped imports, bird selection, the review queue, recording rotation and bundled resources. They run without network access or an API key.
 
 ## Local data
 
-Git ignores the entire `Data/` directory. Without photos the app shows a bird symbol. To fetch missing photos from Wikimedia Commons and rebuild, run the following commands.
+Study sets, imported bird metadata, review timing and settings use local macOS preferences. Downloads and the taxonomy cache live in `~/Library/Application Support/Dawn Chorus/`, with media in `Photos/` and `Songs/`.
+
+Git ignores the entire `Data/` directory. To bundle optional photos for the 13 original species before building, run the following commands.
 
 ```sh
 ./fetch-photos.sh
@@ -62,7 +99,7 @@ The build copies optional `Data/photos/<id>.jpg` and `Data/recordings/<id>.mp3` 
 
 Git tracks no recordings. The app reuses recordings already in `~/Library/Application Support/Dawn Chorus/Songs/` and shares local preferences with other builds using the same bundle identifier.
 
-On a new Mac, open **Field guide → Xeno-canto**, enter a [Xeno-canto API key](https://xeno-canto.org/account) and choose **Download songs**. The importer looks for up to three songs per bird. It keeps each recording and its attribution on the Mac. The app sends the key to Xeno-canto for the import and does not save it. Use the in-app field and keep keys out of source files and Git.
+The separate **Field guide → Xeno-canto** panel fills missing songs across the entire library or finds replacements for flagged clips. Use **Edit set** for downloads limited to one set.
 
 To include the optional original starter set from an existing Dawn Chorus app, point the build at its resources folder. Replace the example path below. This overrides the local starter folder for that build, independently of the photos.
 
@@ -75,4 +112,6 @@ unset STARTER_DIR
 
 ## Media credits
 
-The [optional photographs](CREDITS.md) come from Wikimedia Commons. Each retains its listed license. The catalog in [Resources/birds.json](Resources/birds.json) also credits the optional starter tracks. Expand an individual bird in the Field guide to see the source and license for downloaded recordings. Check each recording’s terms before sharing any audio or app bundle.
+The [optional photographs](CREDITS.md) come from Wikimedia Commons. Each retains its listed license. The catalog in [Resources/birds.json](Resources/birds.json) also credits the optional starter tracks. Expand an individual bird in the Field guide to see photo and recording credits. Photos for new species come from the Wikipedia article’s free lead image on Wikimedia Commons. Check the linked file page for details. Check each recording’s terms before sharing any audio or app bundle.
+
+See [future plans](plans/README.md) for ideas under consideration.
