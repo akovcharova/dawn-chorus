@@ -72,7 +72,7 @@ Choose 1–100 songs in **Field guide → Quiz length**. The default is 10. Choo
 
 ## Review timing
 
-Dawn Chorus remembers up to ten answered questions for each bird across both modes. Each wrong choice or **Missed** increases the priority of that bird. With fewer than ten attempts, it uses the available results. Replays, flags and unanswered questions do not count.
+Dawn Chorus remembers up to ten answered questions for each bird across both modes. Each wrong choice or **Missed** increases the priority of that bird. With fewer than ten attempts, it uses the available results. Replays, deletions and unanswered questions do not count.
 
 New birds get a first turn. After that, priority is the number of questions answered since that bird was last reviewed multiplied by two plus its recent miss count, or `waiting × (2 + misses)`. Ties are random. The schedule persists across rounds and restarts. Version 1.6 imports existing multiple-choice answers and retains earlier review counts. Older Recall outcomes were not stored individually.
 
@@ -84,9 +84,11 @@ The chart shows the percentage correct for today and the previous nine local cal
 
 History starts with version 1.5. The app stores each guess locally in `~/Library/Application Support/Dawn Chorus/Guesses.jsonl`. Earlier versions stored review counts and scheduling data only.
 
-## Flag a busy recording
+## Delete a busy recording
 
-During playback or after revealing the bird, choose **Flag for replacement** to stop and exclude that clip. **Play another** keeps the same bird and leaves your rating untouched. **Undo flag** restores it immediately. Later, use **Field guide → Flagged recordings → Restore**. The original files stay on disk.
+Choose **Delete recording** to immediately remove the local audio and its credit file across all study sets. There is no undo. The app remembers the recording ID and species so it can skip that recording in future downloads. Previously flagged Xeno-canto recordings are removed when the app opens.
+
+**Play another** keeps the same bird and leaves your score untouched. If no songs remain for that bird, **Find songs** opens the Field guide.
 
 To fill the gaps, open **Field guide → Xeno-canto**, enter your API key and select **Find replacements**. The app skips known clips and favors songs with no other species listed. Background sounds can still be present.
 
@@ -108,7 +110,7 @@ Study sets, imported bird metadata, review timing and settings use local macOS p
 
 All photos and songs use the same in-app download process. The build ignores old media in `Data/`. If you used an older version, choose **Beginner set** to fetch any missing media. Existing Xeno-canto downloads and photos in Application Support are reused.
 
-The separate **Field guide → Xeno-canto** panel fills missing songs across the entire library or finds replacements for flagged clips. Use **Edit set** for downloads limited to one set.
+The separate **Field guide → Xeno-canto** panel fills missing songs across the entire library or finds replacements for deleted clips. Use **Edit set** for downloads limited to one set.
 
 ## Sharing a build
 

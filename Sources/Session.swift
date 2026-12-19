@@ -212,8 +212,7 @@ func loadBirds(_ prefs: UserDefaults = .standard, birds: [Bird] = flock) -> Set<
   func finishEditing() {
     // A shorter setting must never discard completed answers or reopen a finished round.
     if total < roundLength && quizLength > total { roundLength = quizLength }
-    if let justFlagged, !collection.flagged(justFlagged) { self.justFlagged = nil }
-    if !shown && justFlagged == nil && collection.songs(for: bird).isEmpty && before == nil {
+    if !shown && collection.songs(for: bird).isEmpty && before == nil {
       next()
     }
     guard let original = before else { return }
@@ -241,7 +240,9 @@ func loadBirds(_ prefs: UserDefaults = .standard, birds: [Bird] = flock) -> Set<
   @Published var error = false
   var total: Int { multipleTotal + recallCount.reduce(0, +) }
   let collection: CollectionModel
-  init(prefs: UserDefaults = .standard, logURL: URL = GuessLog.location) {
+  init(
+    prefs: UserDefaults = .standard, logURL: URL = GuessLog.location, recordings: URL = songFolder
+  ) {
     log = GuessLog(url: logURL)
     preferences = prefs
     let length = prefs.integer(forKey: "quizLength")
@@ -250,27 +251,21 @@ func loadBirds(_ prefs: UserDefaults = .standard, birds: [Bird] = flock) -> Set<
       roundLength = length
     }
     mode = PlayMode(rawValue: prefs.string(forKey: "playMode") ?? "") ?? .recall
-    collection = CollectionModel(prefs: prefs)
+    collection = CollectionModel(prefs: prefs, folder: recordings)
     active = loadBirds(prefs, birds: collection.birds)
     do { schedule = try ReviewSchedule.load(prefs, log: log) } catch { logError = true }
   }
   @Published var selected: URL?
-  @Published var justFlagged: URL?
-  func flagCurrent() {
+  @Published var justDeleted = false
+  func deleteCurrent() {
     guard let clip = selected else { return }
     stop()
-    collection.mark(clip, flagged: true)
-    justFlagged = clip
+    player = nil
+    collection.delete(clip)
     selected = nil
+    justDeleted = true
     tried = false
     showImports = true
-  }
-  func undoFlag() {
-    guard let clip = justFlagged else { return }
-    collection.mark(clip, flagged: false)
-    selected = clip
-    tried = true
-    justFlagged = nil
   }
   func pick(_ bird: Bird, prefs: UserDefaults = .standard) -> URL? {
     let all = collection.songs(for: bird)
@@ -307,7 +302,7 @@ func loadBirds(_ prefs: UserDefaults = .standard, birds: [Bird] = flock) -> Set<
         library = true
         return
       }
-      justFlagged = nil
+      justDeleted = false
       let p = try AVAudioPlayer(contentsOf: selected)
       player = p
       p.volume = 0.65
@@ -335,7 +330,7 @@ func loadBirds(_ prefs: UserDefaults = .standard, birds: [Bird] = flock) -> Set<
   func next(prefer: Set<Int> = []) {
     stop()
     selected = nil
-    justFlagged = nil
+    justDeleted = false
     shown = false
     answeredInChoice = false
     typedAnswer = false

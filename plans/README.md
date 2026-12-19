@@ -18,6 +18,6 @@ These are possibilities for later work. The app offers a beginner set and accept
 
 ## Keeping the library manageable
 
-- Show actual disk use by bird. Allow removal of media without losing study sets, flags or progress. Explain which other sets share each file.
+- Show actual disk use by bird. Allow removal of media without losing study sets, skipped recording IDs or progress. Explain which other sets share each file.
 - Offer a choice of recording count, compact formats and a download budget. Check license terms before considering shortened files.
 - Explore signed, notarized Mac releases so a friend can install the app without developer tools. Keep personal downloads and credentials out of releases.

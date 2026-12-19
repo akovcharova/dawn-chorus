@@ -12,9 +12,12 @@ private struct FakeSongs: SongProvider {
 
 @main struct Test {
   @MainActor static func main() async throws {
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: folder) }
     let typedPrefs = UserDefaults(suiteName: "test." + UUID().uuidString)!
     let typedLog = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-    let typed = Session(prefs: typedPrefs, logURL: typedLog)
+    let typed = Session(prefs: typedPrefs, logURL: typedLog, recordings: folder)
     let expected = "NOCA AMRO MODO BCCH WTSP CARW EATO SOSP HOFI BAOR WOTH CHSP REVI".split(
       separator: " "
     ).map(String.init)
@@ -91,7 +94,7 @@ private struct FakeSongs: SongProvider {
     let testPrefs = UserDefaults(suiteName: "test." + UUID().uuidString)!
     let logURL = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: logURL) }
-    let g = Session(prefs: testPrefs, logURL: logURL)
+    let g = Session(prefs: testPrefs, logURL: logURL, recordings: folder)
     g.openProfile()
     assert(g.attempts.isEmpty && !g.logError)
     g.profile = false
@@ -139,21 +142,26 @@ private struct FakeSongs: SongProvider {
     for i in stride(from: 0, to: results.count, by: count) {
       assert(Set(results[i..<i + count]).count == count)
     }
-    let clip = g.collection.tracks[0].url
+    for track in g.collection.tracks {
+      try Data("test".utf8).write(to: track.url(in: folder))
+      try JSONEncoder().encode(track).write(
+        to: folder.appendingPathComponent("XC" + track.id + ".json"))
+    }
+    let clip = g.collection.tracks[0].url(in: folder)
     g.selected = clip
     g.tried = true
     let reviews = g.history[0]?.visits
-    g.flagCurrent()
+    g.deleteCurrent()
     assert(g.selected == nil && g.total == 0 && reviews == g.history[0]?.visits)
-    assert(CollectionModel(prefs: testPrefs).flagged(clip))
+    let reopenedClips = CollectionModel(prefs: testPrefs, folder: folder)
+    assert(reopenedClips.rejected["1"] == 0 && reopenedClips.tracks.count == 2)
+    assert(!FileManager.default.fileExists(atPath: clip.path))
+    assert(!FileManager.default.fileExists(atPath: folder.appendingPathComponent("XC1.json").path))
     for _ in 0..<12 { assert(g.pick(flock[0], prefs: testPrefs) != clip) }
-    g.undoFlag()
-    assert(g.selected == clip && g.collection.replacements == 0)
-    g.selected = clip
-    g.flagCurrent()
     let clean = Candidate(row, flock[0])!
     row["id"] = "1"
     let old = Candidate(row, flock[0])!
+    assert(!reopenedClips.accepts(old))
     row["id"] = "70001"
     row["also"] = ["Other bird"]
     let noisy = Candidate(row, flock[0])!
@@ -164,15 +172,21 @@ private struct FakeSongs: SongProvider {
     assert(g.collection.key.isEmpty && g.collection.replacements == 0)
     assert(g.collection.songs(for: flock[0]).count == count)
     assert(!g.collection.songs(for: flock[0]).contains(clip))
-    for u in g.collection.songs(for: flock[0]) { g.collection.mark(u, flagged: true) }
+    let migrationPrefs = UserDefaults(suiteName: "test." + UUID().uuidString)!
+    migrationPrefs.set(["XC2.mp3", "11.mp3"], forKey: "flaggedClips")
+    let migratedClips = CollectionModel(prefs: migrationPrefs, folder: folder)
+    assert(migratedClips.rejected["2"] == 0 && migratedClips.rejected["81300"] == 11)
+    assert(migratedClips.tracks.map(\.id) == ["3"] && !migratedClips.deletionError)
+    assert(!FileManager.default.fileExists(atPath: folder.appendingPathComponent("XC2.mp3").path))
+    assert(!FileManager.default.fileExists(atPath: folder.appendingPathComponent("XC2.json").path))
+    for u in g.collection.songs(for: flock[0]) { g.collection.delete(u) }
     assert(g.pick(flock[0], prefs: testPrefs) == nil)
     g.active = [0, 1]
     g.collection.tracks.append(
       Recording(id: "555", species: 1, author: "Sample", license: "", ext: "mp3"))
     g.start()
     assert(g.bird.id == 1)
-    for u in g.collection.excluded(for: flock[0]) { g.collection.mark(u, flagged: false) }
-    assert(g.collection.flags.isEmpty)
+    assert(g.collection.rejected.count == 4)
     g.collection.tracks = []
     g.active = starters
     g.start()
@@ -227,14 +241,14 @@ private struct FakeSongs: SongProvider {
       }
     }
     g.setMode(.multipleChoice)
-    assert(Session(prefs: testPrefs).mode == .multipleChoice)
+    assert(Session(prefs: testPrefs, recordings: folder).mode == .multipleChoice)
     g.setMode(.recall)
-    let restored = Session(prefs: testPrefs, logURL: logURL)
+    let restored = Session(prefs: testPrefs, logURL: logURL, recordings: folder)
     restored.openProfile()
     assert(restored.schedule.turn == g.schedule.turn)
     let freshPrefs = UserDefaults(suiteName: "test." + UUID().uuidString)!
     freshPrefs.set(try JSONEncoder().encode([0: ["visits": 75]]), forKey: "memory")
-    let migrated = Session(prefs: freshPrefs, logURL: logURL)
+    let migrated = Session(prefs: freshPrefs, logURL: logURL, recordings: folder)
     assert(migrated.history[0]?.visits == 75)
     for b in flock {
       let recorded = restored.attempts.filter { $0.species == b.id }.map(\.correct)
@@ -297,7 +311,7 @@ private struct FakeSongs: SongProvider {
     }
     assert(g.total == 10 && g.roundCorrect == 5 && g.schedule.turn == beforeRound + 10)
     let quizPrefs = UserDefaults(suiteName: "quiz." + UUID().uuidString)!
-    let quiz = Session(prefs: quizPrefs, logURL: logURL)
+    let quiz = Session(prefs: quizPrefs, logURL: logURL, recordings: folder)
     assert(quiz.quizLength == 10)
     for length in [1, 5, 16, 100] {
       quiz.quizLength = length
@@ -319,7 +333,7 @@ private struct FakeSongs: SongProvider {
       assert(quiz.total == length && !quiz.shown)
       assert(quiz.history.values.allSatisfy { $0.recent.count <= 10 })
     }
-    assert(Session(prefs: quizPrefs, logURL: logURL).quizLength == 100)
+    assert(Session(prefs: quizPrefs, logURL: logURL, recordings: folder).quizLength == 100)
     quiz.start()
     for _ in 0..<3 {
       quiz.shown = true
@@ -409,7 +423,7 @@ private struct FakeSongs: SongProvider {
       " NOCA\r\nEurasian blackbird\nTurdus merula\n\nNot a match\n Northern Cardinal ")
     assert(parsed.matches.map(\.id) == ["norcar", "eurbla"] && parsed.unknown == ["Not a match"])
     let prefs = UserDefaults(suiteName: "test." + UUID().uuidString)!
-    let sets = Session(prefs: prefs, logURL: typedLog)
+    let sets = Session(prefs: prefs, logURL: typedLog, recordings: folder)
     let first = sets.saveSet(name: "Mixed", taxa: parsed.matches, editing: nil)
     let mixed = sets.currentSet!
     assert(first.first?.id == 0 && sets.active.count == 2)
@@ -420,7 +434,7 @@ private struct FakeSongs: SongProvider {
     ).bird(id: 9999)
     assert(unlisted.phrase.isEmpty && unlisted.note.isEmpty)
     assert(second.first?.id == first.last?.id && sets.birds.count == flock.count + 2)
-    let reopened = Session(prefs: prefs, logURL: typedLog)
+    let reopened = Session(prefs: prefs, logURL: typedLog, recordings: folder)
     assert(reopened.currentSet?.name == "World" && reopened.active == sets.active)
     reopened.start()
     assert(second.contains { $0.id == reopened.bird.id })
@@ -447,7 +461,7 @@ private struct FakeSongs: SongProvider {
       "Passed import, duplicate handling, scoped download, saved sets, shared library and international Recall."
     )
     print(
-      "Passed daily accuracy, quiz length, rolling review windows, automatic scoring, profile history, recall ratings, both modes, flags, replacement, rotation, bird selection, assets and 100 practice rounds."
+      "Passed daily accuracy, quiz length, rolling review windows, automatic scoring, profile history, recall ratings, both modes, deletion, replacement, rotation, bird selection, assets and 100 practice rounds."
     )
   }
 }

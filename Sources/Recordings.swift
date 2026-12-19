@@ -5,15 +5,18 @@ let songFolder = FileManager.default.urls(for: .applicationSupportDirectory, in:
   .appendingPathComponent("Dawn Chorus/Songs", isDirectory: true)
 struct Recording: Codable, Identifiable {
   let id: String, species: Int, author: String, license: String, ext: String
-  var url: URL { songFolder.appendingPathComponent("XC" + id + "." + ext) }
+  var url: URL { url(in: songFolder) }
+  func url(in folder: URL) -> URL { folder.appendingPathComponent("XC" + id + "." + ext) }
   var source: URL { URL(string: "https://xeno-canto.org/" + id)! }
-  static func read() -> [Recording] {
+  static func read(in folder: URL) -> [Recording] {
     let files =
-      (try? FileManager.default.contentsOfDirectory(at: songFolder, includingPropertiesForKeys: nil))
+      (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil))
       ?? []
     return files.filter { $0.pathExtension == "json" }.compactMap { file -> Recording? in
       guard let r = try? JSONDecoder().decode(Self.self, from: Data(contentsOf: file)),
-        FileManager.default.fileExists(atPath: r.url.path)
+        Int(r.id) != nil, ["mp3", "wav", "m4a", "flac"].contains(r.ext),
+        file.lastPathComponent == "XC" + r.id + ".json",
+        FileManager.default.fileExists(atPath: r.url(in: folder).path)
       else { return nil }
       return r
     }
@@ -119,41 +122,70 @@ final class XCClient: NSObject, SongProvider, URLSessionTaskDelegate, @unchecked
     }
   }
   var birds: [Bird] { library.birds }
-  @Published private(set) var flags: Set<String>
-  init(prefs: UserDefaults = .standard) {
+  private let folder: URL
+  @Published private(set) var rejected: [String: Int]
+  @Published var tracks: [Recording]
+  @Published var deletionError = false
+  init(prefs: UserDefaults = .standard, folder: URL = songFolder) {
     self.prefs = prefs
+    self.folder = folder
     library =
       prefs.data(forKey: "birdLibrary").flatMap {
         try? JSONDecoder().decode(BirdLibrary.self, from: $0)
       } ?? BirdLibrary()
-    // Old versions also stored flags for bundled numbered MP3s.
-    flags = Set((prefs.stringArray(forKey: "flaggedClips") ?? []).filter { $0.hasPrefix("XC") })
+    let local = Recording.read(in: folder)
+    var ids = prefs.dictionary(forKey: "rejectedRecordings") as? [String: Int] ?? [:]
+    if let flags = prefs.stringArray(forKey: "flaggedClips") {
+      // Some retired starter tracks also have Xeno-canto IDs.
+      let starters = [0: "75501", 3: "70185", 7: "81298", 11: "81300", 12: "133908", 14: "142593"]
+      for file in flags {
+        let stem = (file as NSString).deletingPathExtension
+        if stem.hasPrefix("XC"), let number = Int(stem.dropFirst(2)) {
+          let id = String(number)
+          ids[id] = local.first { $0.id == id }?.species ?? -1
+        } else if let species = Int(stem), let id = starters[species] {
+          ids[id] = species
+        }
+      }
+      prefs.set(ids, forKey: "rejectedRecordings")
+      prefs.removeObject(forKey: "flaggedClips")
+    }
+    rejected = ids
+    tracks = local.filter { ids[$0.id] == nil }
+    // Also finish interrupted deletions, including orphaned metadata.
+    for id in ids.keys { removeFiles(id) }
   }
-  func mark(_ url: URL, flagged: Bool) {
-    if flagged { flags.insert(url.lastPathComponent) } else { flags.remove(url.lastPathComponent) }
-    prefs.set(flags.sorted(), forKey: "flaggedClips")
+  private func removeFiles(_ id: String) {
+    guard Int(id) != nil else { return }
+    for ext in ["mp3", "wav", "m4a", "flac", "json"] {
+      let file = folder.appendingPathComponent("XC" + id + "." + ext)
+      // unlink only removes a file, never a directory tree.
+      if unlink(file.path) != 0 && errno != ENOENT { deletionError = true }
+    }
+  }
+  func delete(_ url: URL) {
+    guard let r = tracks.first(where: { $0.url(in: folder) == url }) else { return }
+    rejected[r.id] = r.species
+    prefs.set(rejected, forKey: "rejectedRecordings")
+    tracks.removeAll { $0.id == r.id }
+    removeFiles(r.id)
     if !busy { message = "" }
   }
-  func flagged(_ url: URL) -> Bool { flags.contains(url.lastPathComponent) }
-  @Published var tracks = Recording.read()
-  private func available(for bird: Bird) -> [URL] {
-    tracks.filter { $0.species == bird.id }.map { $0.url }
-  }
   func songs(for bird: Bird) -> [URL] {
-    available(for: bird).filter { !flagged($0) }
+    tracks.filter { $0.species == bird.id }.map { $0.url(in: folder) }
   }
-  func excluded(for bird: Bird) -> [URL] {
-    available(for: bird).filter(flagged)
+  private func replacements(for bird: Bird) -> Int {
+    min(needed(for: bird), rejected.values.filter { $0 == bird.id }.count)
   }
   func needed(for bird: Bird) -> Int {
     max(0, 3 - songs(for: bird).count)
   }
   var missing: Int { birds.reduce(0) { $0 + needed(for: $1) } }
   var replacements: Int {
-    birds.reduce(0) { $0 + min(needed(for: $1), excluded(for: $1).count) }
+    birds.reduce(0) { $0 + replacements(for: $1) }
   }
   func accepts(_ candidate: Candidate) -> Bool {
-    !flagged(candidate.record.url) && !tracks.contains { $0.id == candidate.record.id }
+    rejected[candidate.record.id] == nil && !tracks.contains { $0.id == candidate.record.id }
   }
   @Published var key = ""
   @Published var busy = false
@@ -183,7 +215,7 @@ final class XCClient: NSObject, SongProvider, URLSessionTaskDelegate, @unchecked
             } catch { try Task.checkCancellation() }
           }
           if secret.isEmpty { continue }
-          let limit = replaceOnly ? min(needed(for: b), excluded(for: b).count) : needed(for: b)
+          let limit = replaceOnly ? replacements(for: b) : needed(for: b)
           guard limit > 0 else { continue }
           var remaining = limit
           message = "Finding songs for " + b.name + "…"
@@ -217,7 +249,7 @@ final class XCClient: NSObject, SongProvider, URLSessionTaskDelegate, @unchecked
         } else if replaceOnly {
           message =
             replacements == 0
-            ? "Replacements ready. Flagged clips stay out of practice."
+            ? "Replacements ready."
             : "Some replacements are still missing. Try again later."
         } else {
           message =

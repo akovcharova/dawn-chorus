@@ -7,7 +7,7 @@ struct DownloadPanel: View {
     VStack(alignment: .leading, spacing: 9) {
       Text(
         collection.replacements > 0
-          ? "Find different songs for flagged clips. Your key goes only to Xeno-canto and isn’t saved."
+          ? "Find different songs for deleted clips. Your key goes only to Xeno-canto and isn’t saved."
           : "Fill missing songs across the whole library. Your key goes only to Xeno-canto and isn’t saved."
       )
       .fixedSize(horizontal: false, vertical: true)
@@ -235,28 +235,6 @@ struct Guide: View {
       ) {
         DownloadPanel(collection: collection)
       }.tint(pine)
-      if !collection.flags.isEmpty {
-        DisclosureGroup("Flagged recordings  ·  \(collection.flags.count)") {
-          ScrollView {
-            VStack(alignment: .leading, spacing: 7) {
-              Text("Restore a recording to hear it in practice again.").font(.callout)
-              ForEach(game.birds) { b in
-                ForEach(collection.excluded(for: b), id: \.self) { url in
-                  HStack {
-                    Text(b.name)
-                    Text(url.deletingPathExtension().lastPathComponent)
-                      .font(.caption)
-                    Spacer()
-                    Button("Restore") { collection.mark(url, flagged: false) }.disabled(
-                      collection.busy)
-                  }
-                }
-              }
-            }.padding(10)
-          }.frame(maxHeight: min(136, 48 + CGFloat(collection.flags.count) * 30))
-            .background(pine.opacity(0.05), in: RoundedRectangle(cornerRadius: 12))
-        }.tint(pine)
-      }
     }.padding(24).frame(width: 624, height: 690).background(paper).foregroundStyle(pine)
       .preferredColorScheme(.light)
   }

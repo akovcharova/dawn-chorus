@@ -3,6 +3,11 @@ import SwiftUI
 
 struct Practice: View {
   @ObservedObject var game: Session
+  @ObservedObject var collection: CollectionModel
+  init(game: Session) {
+    self.game = game
+    collection = game.collection
+  }
   @FocusState private var typing: Bool
   func title(_ t: String) -> some View {
     Text(t).font(.system(size: 36, weight: .medium, design: .serif)).lineLimit(1)
@@ -14,23 +19,17 @@ struct Practice: View {
   var controls: some View {
     VStack(spacing: 10) {
       playButton
-      flagButton
+      deleteButton
     }
   }
-  @ViewBuilder var flagButton: some View {
-    if game.justFlagged != nil {
-      Button {
-        game.undoFlag()
+  @ViewBuilder var deleteButton: some View {
+    if game.selected != nil {
+      Button(role: .destructive) {
+        game.deleteCurrent()
       } label: {
-        Label("Undo flag", systemImage: "arrow.uturn.backward")
-      }.buttonStyle(.plain).foregroundStyle(rust).help("Restore the recording you just flagged")
-    } else if game.selected != nil {
-      Button {
-        game.flagCurrent()
-      } label: {
-        Label("Flag for replacement", systemImage: "flag")
+        Label("Delete recording", systemImage: "trash")
       }.buttonStyle(.plain).foregroundStyle(rust).help(
-        "Stop and exclude just this recording. Find replacements in Field guide.")
+        "Permanently delete this recording from all study sets and skip it in future downloads.")
     }
   }
   @ViewBuilder var playButton: some View {
@@ -49,7 +48,7 @@ struct Practice: View {
           ? "Stop"
           : game.tried
             ? "Play again"
-            : game.justFlagged == nil
+            : !game.justDeleted
               ? "Play song"
               : game.collection.songs(for: game.bird).isEmpty ? "Find songs" : "Play another",
         systemImage: game.playing ? "stop.fill" : "play.fill")
@@ -95,7 +94,7 @@ struct Practice: View {
       title("Who’s singing?")
       playButton
         .padding(.bottom, 34)
-        .overlay(alignment: .bottom) { flagButton.frame(height: 22) }
+        .overlay(alignment: .bottom) { deleteButton.frame(height: 22) }
         .padding(.bottom, min(72, max(16, (height - 500) * 0.24)))
       if game.mode == .recall && game.hint && game.active.count == 1 && !game.bird.phrase.isEmpty {
         Text(game.bird.phrase).font(.title3).foregroundStyle(rust)
@@ -290,7 +289,7 @@ struct Practice: View {
             if game.total >= game.roundLength {
               summary
             } else if !game.shown && game.collection.songs(for: game.bird).isEmpty
-              && game.justFlagged == nil
+              && !game.justDeleted
             {
               Spacer()
               Text("No songs ready").font(.title)
@@ -307,6 +306,13 @@ struct Practice: View {
         }
       }
     }.padding(30).frame(minWidth: 920, minHeight: 640).background(paper).foregroundStyle(pine)
+      .alert("Couldn’t remove every recording file", isPresented: $collection.deletionError) {
+        Button("OK") {}
+      } message: {
+        Text(
+          "Deleted clips are excluded from practice. Dawn Chorus will retry file cleanup next time it opens."
+        )
+      }
       .sheet(isPresented: $game.profile) { Profile(game: game) }
       .sheet(isPresented: $game.library, onDismiss: { game.finishEditing() }) {
         Guide(game: game, collection: game.collection)
