@@ -23,13 +23,19 @@ struct Practice: View {
     }
   }
   @ViewBuilder var deleteButton: some View {
-    if game.selected != nil {
+    if let selected = game.selected {
+      let included = selected == collection.starters[game.bird.id]?.audio
       Button(role: .destructive) {
         game.deleteCurrent()
       } label: {
-        Label("Delete recording", systemImage: "trash")
+        Label(
+          included ? "Exclude recording" : "Delete recording",
+          systemImage: included ? "speaker.slash" : "trash")
       }.buttonStyle(.plain).foregroundStyle(rust).help(
-        "Permanently delete this recording from all study sets and skip it in future downloads.")
+        included
+          ? "Skip this built-in recording in all study sets."
+          : "Permanently delete this recording from all study sets and skip it in future downloads."
+      )
     }
   }
   @ViewBuilder var playButton: some View {

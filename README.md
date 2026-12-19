@@ -1,14 +1,14 @@
 # Dawn Chorus
 
-Learn bird songs by ear on a Mac. Try the suggested set of 13 Eastern US birds or bring a list from anywhere in the world. Each study set draws on the same local collection of photos and recordings. Once the songs are downloaded, you can practice offline.
+Learn bird songs by ear on a Mac. The Mac installer includes a photo, song, mnemonic and listening tip for each of 13 Eastern US birds. Start offline, then add birds from anywhere in the world.
 
 ## Install on a Mac
 
-**[Download Dawn Chorus 2.3 for Mac](https://github.com/akovcharova/dawn-chorus/releases/download/v2.3/Dawn-Chorus-2.3.dmg)** · [All releases](https://github.com/akovcharova/dawn-chorus/releases)
+**[Download Dawn Chorus for Mac](https://github.com/akovcharova/dawn-chorus/releases/latest)** · Choose the **.dmg** under **Assets**. The offline starter set is included starting with version 2.4.
 
 The universal app targets macOS Sonoma 14 or later on Apple Silicon and Intel Macs. You don't need Xcode or Terminal.
 
-1. Open **Dawn-Chorus-2.3.dmg** in Downloads.
+1. Open the **Dawn-Chorus** disk image in Downloads.
 2. Drag **Dawn Chorus** onto the **Applications** folder in the installer window. If you're updating, quit Dawn Chorus first and replace the older copy.
 3. Eject the Dawn Chorus disk image in Finder. Open **Dawn Chorus** from Applications.
 
@@ -20,10 +20,27 @@ After trying to open the app, go to **System Settings → Privacy & Security**. 
 
 ## Start your first quiz
 
-1. Get a [Xeno-canto API key](https://xeno-canto.org/account) with your own account. Keep it private. No eBird key is required. You'll need internet for the first downloads.
-2. In **Field guide**, choose **Beginner set** for 13 Eastern US birds with mnemonics and listening tips, or **New set** to bring your own list. Choose **Review birds** and select the birds you want.
-3. Click **Review downloads**, enter your key and choose **Save & download**. The app looks for one photo and up to three songs per bird. Start small. The app warns at 50 or more requested songs to help avoid bulk downloads.
-4. Choose **Study now**, then **Play song**. Try **Multiple choice** for your first round. The quiz uses only birds with playable recordings in your selection.
+1. Open the Mac release and click **Play song**. All 13 Eastern US birds are ready on a fresh install. No account, API key or internet connection is needed for the starter quiz.
+2. Choose **Multiple choice** to guess from four names and **None of the above**, or **Recall** to type a full bird name. Four-letter codes become available after the first code-list download.
+3. Check the answer, photo and listening tip. Click **Next** to keep going. To start smaller, choose **Field guide → First five**.
+
+For additional species or more recordings, get your own [Xeno-canto API key](https://xeno-canto.org/account). In the Field guide, choose **New set** to import a list or **Xeno-canto** to fill in missing recordings. You don't need an eBird key.
+
+## Screenshots
+
+| Recall | Multiple choice |
+| --- | --- |
+| [![Recall mode with a four-letter guess and Hint and Check buttons](docs/screenshots/recall.png)](docs/screenshots/recall.png) | [![Multiple choice with four bird names and None of the above](docs/screenshots/multiple-choice.png)](docs/screenshots/multiple-choice.png) |
+
+**After your guess** you can replay the song, check the mnemonic and open the species page on eBird.
+
+[![Correct Northern Cardinal answer with its photograph, song mnemonic and listening tip](docs/screenshots/answer.png)](docs/screenshots/answer.png)
+
+| Field guide | Your progress |
+| --- | --- |
+| [![Field guide with quiz length controls and bird toggles](docs/screenshots/field-guide.png)](docs/screenshots/field-guide.png) | [![Sample statistics showing accuracy, streak, ten days of results and performance by species](docs/screenshots/stats.png)](docs/screenshots/stats.png) |
+
+Screenshots use sample practice data. [Photo credits and licenses](CREDITS.md) include the Northern Cardinal by Rhododendrites, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 ## Copy a bird list from eBird
 
@@ -87,15 +104,19 @@ The chart shows the percentage correct for today and the previous nine local cal
 
 History starts with version 1.5. The app stores each guess locally in `~/Library/Application Support/Dawn Chorus/Guesses.jsonl`. Earlier versions stored review counts and scheduling data only.
 
-## Delete a busy recording
+## Remove a busy recording
 
-Choose **Delete recording** to immediately remove the local audio and its credit file across all study sets. There is no undo. The app remembers the recording ID and species so it can skip that recording in future downloads. Previously flagged Xeno-canto recordings are removed when the app opens.
+For a built-in song, **Exclude recording** skips it across all study sets. The original stays inside the signed app.
+
+For a downloaded song, choose **Delete recording** to immediately remove the local audio and its credit file across all study sets. There is no undo. The app remembers the recording ID and species so it can skip that recording in future downloads. Previously flagged Xeno-canto recordings are removed when the app opens.
 
 **Play another** keeps the same bird and leaves your score untouched. If no songs remain for that bird, **Find songs** opens the Field guide.
 
 To fill the gaps, open **Field guide → Xeno-canto**, enter your API key and select **Find replacements**. The app skips known clips and favors songs with no other species listed. Background sounds can still be present.
 
 ## Build on macOS
+
+The full-size media files stay outside Git. For the same starter set as the release, open the DMG in Finder, right-click Dawn Chorus, choose **Show Package Contents**, and copy `Contents/Resources/Starter` into the project's `Data/` folder as `Data/Starter`. The build verifies the files against [the starter checksums](Packaging/starter.sha256). Without this folder the app still builds. Choose **Field guide → Beginner set → Review birds → Review downloads** to download your own media.
 
 To build from source, clone the repository or unzip the source archive. Use a Mac with recent Apple Command Line Tools and Swift 6. Run `xcode-select --install` if you need the tools. Run the following commands in Terminal from the project directory.
 
@@ -111,17 +132,17 @@ The app is signed locally for development. Tests cover list matching, study sets
 
 Study sets, imported bird metadata, review timing and settings use local macOS preferences. Downloads and the taxonomy cache live in `~/Library/Application Support/Dawn Chorus/`, with media in `Photos/` and `Songs/`.
 
-All photos and songs use the same in-app download process. The build ignores old media in `Data/`. If you used an older version, choose **Beginner set** to fetch any missing media. Existing Xeno-canto downloads and photos in Application Support are reused.
+The 13 built-in songs count toward the target of three recordings per bird. The app keeps existing study sets, downloaded songs and exclusions across updates. For the 13 starter species it displays the included photographs.
 
 The separate **Field guide → Xeno-canto** panel fills missing songs across the entire library or finds replacements for deleted clips. Use **Edit set** for downloads limited to one set.
 
 ## Create a DMG
 
-Run `./make-dmg.sh` on macOS with Python 3.9 or newer and a Swift toolchain that supports both Mac architectures. The script installs [dmgbuild](https://github.com/dmgbuild/dmgbuild) in a local virtual environment under `.build/`, runs the tests, builds the universal app, and verifies the mounted disk image. The DMG and SHA-256 checksum are written to `.build/`.
+With the verified `Data/Starter` folder in place, run `./make-dmg.sh` on macOS with Python 3.9 or newer and a Swift toolchain that supports both Mac architectures. The script installs [dmgbuild](https://github.com/dmgbuild/dmgbuild) in a local virtual environment under `.build/`, runs the tests, builds the universal app, and verifies the mounted disk image. The DMG and SHA-256 checksum are written to `.build/`.
 
 ## Sharing a build
 
-Builds contain the beginner list, listening guide, app icon and license notices. Each person downloads their own photos and recordings. Keep API keys, downloaded catalogs, backups and user data private.
+The DMG contains the verified starter set and its attribution and license notices. Additional media is downloaded on each Mac. Keep API keys, downloaded catalogs, backups and user data private.
 
 ## License and data use
 
@@ -129,4 +150,4 @@ The original code, documentation and artwork are available under the [MIT licens
 
 ## Media credits
 
-Expand any bird in the Field guide for its downloaded photo and recording credits. See [credits](CREDITS.md) for sources and [third-party notices](THIRD_PARTY_NOTICES.md) for reuse terms.
+Expand any bird in the Field guide for photo and recording credits, including the starter media. See [credits](CREDITS.md) for sources and [third-party notices](THIRD_PARTY_NOTICES.md) for reuse terms.

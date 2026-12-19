@@ -11,6 +11,15 @@ resources="$app/Contents/Resources"
 mkdir -p "$resources" "$app/Contents/MacOS"
 cp Info.plist "$app/Contents/"
 cp LICENSE THIRD_PARTY_NOTICES.md Resources/birds.json Resources/mnemonics.json Resources/Dawn.icns "$resources/"
+if [[ -d Data/Starter ]]; then
+    (cd Data/Starter && shasum -a 256 -c ../../Packaging/starter.sha256 >/dev/null)
+    mkdir "$resources/Starter"
+    while read -r digest filename; do
+        [[ "$filename" =~ ^[0-9]+\.(jpg|mp3)$ ]] || exit 1
+        cp "Data/Starter/$filename" "$resources/Starter/"
+    done < Packaging/starter.sha256
+    cp Resources/starter.json CREDITS.md "$resources/"
+fi
 compile=(xcrun swiftc -module-cache-path .build/ModuleCache -parse-as-library)
 minimum=$(/usr/libexec/PlistBuddy -c "Print :LSMinimumSystemVersion" Info.plist)
 case "${1:-build}" in

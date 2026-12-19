@@ -1,0 +1,236 @@
+[
+  {
+    "id": 0,
+    "photo": {
+      "author": "Rhododendrites",
+      "url": "https://commons.wikimedia.org/wiki/File:Male_northern_cardinal_in_Central_Park_%2852612%29.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "song": {
+      "author": "Jonathon Jongsma",
+      "url": "https://commons.wikimedia.org/wiki/File:Cardinalis_cardinalis_cardinalis_-_Northern_Cardinal_-_XC75501.ogg",
+      "license": "CC BY-SA 3.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    "key": "75501",
+    "volume": 0.44,
+    "offset": 0
+  },
+  {
+    "id": 1,
+    "photo": {
+      "author": "Rhododendrites",
+      "url": "https://commons.wikimedia.org/wiki/File:American_robin_%2871307%29.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "song": {
+      "author": "Mdf",
+      "url": "https://commons.wikimedia.org/wiki/File:Turdus-migratorius-003.ogg",
+      "license": "CC BY-SA 3.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    "key": "commons-1",
+    "volume": 0.72,
+    "offset": 4.7
+  },
+  {
+    "id": 2,
+    "photo": {
+      "author": "Rhododendrites",
+      "url": "https://commons.wikimedia.org/wiki/File:Mourning_dove_perched_%2861179%29.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "song": {
+      "author": "Francis C, Ortega C, Cruz A",
+      "url": "https://commons.wikimedia.org/wiki/File:Zenaida_macroura_vocalizations_-_pone.0027052.s009.oga",
+      "license": "CC BY 2.5",
+      "terms": "https://creativecommons.org/licenses/by/2.5/"
+    },
+    "key": "commons-2",
+    "volume": 0.48,
+    "offset": 0
+  },
+  {
+    "id": 3,
+    "photo": {
+      "author": "Mdf",
+      "url": "https://commons.wikimedia.org/wiki/File:Poecile-atricapilla-001.jpg",
+      "license": "CC BY-SA 3.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    "song": {
+      "author": "Jonathon Jongsma",
+      "url": "https://commons.wikimedia.org/wiki/File:Poecile_atricapillus_-_Black-capped_Chickadee_-_XC70185.ogg",
+      "license": "CC BY-SA 3.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    "key": "70185",
+    "volume": 0.48,
+    "offset": 0
+  },
+  {
+    "id": 4,
+    "photo": {
+      "author": "Cephas",
+      "url": "https://commons.wikimedia.org/wiki/File:Zonotrichia_albicollis_CT1.jpg",
+      "license": "CC BY-SA 3.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    "song": {
+      "author": "Liesel",
+      "url": "https://commons.wikimedia.org/wiki/File:Voice_of_Zonotrichia_albicollis.ogg",
+      "license": "CC BY 3.0",
+      "terms": "https://creativecommons.org/licenses/by/3.0/"
+    },
+    "key": "commons-4",
+    "volume": 0.68,
+    "offset": 0
+  },
+  {
+    "id": 5,
+    "photo": {
+      "author": "Rhododendrites",
+      "url": "https://commons.wikimedia.org/wiki/File:Carolina_wren_%2814391%29.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "song": {
+      "author": "MeegsC",
+      "url": "https://commons.wikimedia.org/wiki/File:Thryothorus_ludovicianus_song.ogg",
+      "license": "CC BY-SA 3.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    "key": "commons-5",
+    "volume": 0.27,
+    "offset": 0
+  },
+  {
+    "id": 7,
+    "photo": {
+      "author": "Paul Danese",
+      "url": "https://commons.wikimedia.org/wiki/File:20241004_eastern_towhee_pleasant_valley_PD207764.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "song": {
+      "author": "Jonathon Jongsma",
+      "url": "https://commons.wikimedia.org/wiki/File:Pipilo_erythrophthalmus_-_Eastern_Towhee_-_XC81298.ogg",
+      "license": "CC BY-SA 3.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    "key": "81298",
+    "volume": 0.37,
+    "offset": 0
+  },
+  {
+    "id": 9,
+    "photo": {
+      "author": "Rhododendrites",
+      "url": "https://commons.wikimedia.org/wiki/File:Song_sparrow_in_Prospect_Park_%2893031%29.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "song": {
+      "author": "Mdf",
+      "url": "https://commons.wikimedia.org/wiki/File:Melospiza-melodia-001.ogg",
+      "license": "CC BY-SA 3.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    "key": "commons-9",
+    "volume": 0.46,
+    "offset": 2.5
+  },
+  {
+    "id": 10,
+    "photo": {
+      "author": "Rhododendrites",
+      "url": "https://commons.wikimedia.org/wiki/File:House_finch_%2833688%292.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "song": {
+      "author": "Francis C, Ortega C, Cruz A",
+      "url": "https://commons.wikimedia.org/wiki/File:Carpodacus_mexicanus_vocalizations_-_pone.0027052.s006.oga",
+      "license": "CC BY 2.5",
+      "terms": "https://creativecommons.org/licenses/by/2.5/"
+    },
+    "key": "commons-10",
+    "volume": 1,
+    "offset": 0
+  },
+  {
+    "id": 11,
+    "photo": {
+      "author": "TonyCastro",
+      "url": "https://commons.wikimedia.org/wiki/File:Baltimore_Oriole-_dorsum.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "song": {
+      "author": "Jonathon Jongsma",
+      "url": "https://commons.wikimedia.org/wiki/File:Icterus_galbula_-_Baltimore_Oriole_-_XC81300.ogg",
+      "license": "CC BY-SA 3.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    "key": "81300",
+    "volume": 0.46,
+    "offset": 0.8
+  },
+  {
+    "id": 12,
+    "photo": {
+      "author": "Charles J. Sharp",
+      "url": "https://commons.wikimedia.org/wiki/File:Wood_thrush_%28Hylocichla_mustelina%29_Peten.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "song": {
+      "author": "Jonathon Jongsma",
+      "url": "https://commons.wikimedia.org/wiki/File:Hylocichla_mustelina_-_Wood_Thrush_XC133908.ogg",
+      "license": "CC BY-SA 3.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    "key": "133908",
+    "volume": 0.65,
+    "offset": 0
+  },
+  {
+    "id": 13,
+    "photo": {
+      "author": "Mdf, edited by Fir0002",
+      "url": "https://commons.wikimedia.org/wiki/File:Spizella-passerina-015_edit.jpg",
+      "license": "CC BY-SA 3.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    "song": {
+      "author": "Francis C, Ortega C, Cruz A",
+      "url": "https://commons.wikimedia.org/wiki/File:Spizella_passerina_vocalizations_-_pone.0027052.s005.oga",
+      "license": "CC BY 2.5",
+      "terms": "https://creativecommons.org/licenses/by/2.5/"
+    },
+    "key": "commons-13",
+    "volume": 1,
+    "offset": 0
+  },
+  {
+    "id": 14,
+    "photo": {
+      "author": "John Benson",
+      "url": "https://commons.wikimedia.org/wiki/File:Vireo_olivaceus_-Madison_-Wisconsin_-USA-8.jpg",
+      "license": "CC BY 2.0",
+      "terms": "https://creativecommons.org/licenses/by/2.0/"
+    },
+    "song": {
+      "author": "Jonathon Jongsma",
+      "url": "https://commons.wikimedia.org/wiki/File:Vireo_olivaceus_-_Red-eyed_Vireo_XC142593.ogg",
+      "license": "CC BY-SA 3.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    "key": "142593",
+    "volume": 1,
+    "offset": 0
+  }
+]

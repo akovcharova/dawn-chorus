@@ -45,3 +45,6 @@ Guesses.jsonl
 # GitHub release assets
 *.dmg
 *.dmg.sha256
+
+# App previews for the README
+!docs/screenshots/*.png

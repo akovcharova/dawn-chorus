@@ -123,10 +123,15 @@ final class XCClient: NSObject, SongProvider, URLSessionTaskDelegate, @unchecked
   }
   var birds: [Bird] { library.birds }
   private let folder: URL
+  let starters: [Int: StarterMedia]
   @Published private(set) var rejected: [String: Int]
   @Published var tracks: [Recording]
   @Published var deletionError = false
-  init(prefs: UserDefaults = .standard, folder: URL = songFolder) {
+  init(
+    prefs: UserDefaults = .standard, folder: URL = songFolder,
+    starters: [Int: StarterMedia] = StarterMedia.bundled
+  ) {
+    self.starters = starters
     self.prefs = prefs
     self.folder = folder
     library =
@@ -164,15 +169,30 @@ final class XCClient: NSObject, SongProvider, URLSessionTaskDelegate, @unchecked
     }
   }
   func delete(_ url: URL) {
-    guard let r = tracks.first(where: { $0.url(in: folder) == url }) else { return }
-    rejected[r.id] = r.species
+    let id: String
+    if let media = starters.values.first(where: { $0.audio == url }) {
+      id = media.key
+      rejected[id] = media.id
+    } else if let r = tracks.first(where: { $0.url(in: folder) == url }) {
+      id = r.id
+      rejected[id] = r.species
+    } else {
+      return
+    }
     prefs.set(rejected, forKey: "rejectedRecordings")
-    tracks.removeAll { $0.id == r.id }
-    removeFiles(r.id)
+    tracks.removeAll { $0.id == id }
+    removeFiles(id)
     if !busy { message = "" }
   }
   func songs(for bird: Bird) -> [URL] {
-    tracks.filter { $0.species == bird.id }.map { $0.url(in: folder) }
+    let local = tracks.filter { $0.species == bird.id }
+    var urls = local.map { $0.url(in: folder) }
+    if let media = starters[bird.id], rejected[media.key] == nil,
+      !local.contains(where: { $0.id == media.key })
+    {
+      urls.append(media.audio)
+    }
+    return urls
   }
   private func replacements(for bird: Bird) -> Int {
     min(needed(for: bird), rejected.values.filter { $0 == bird.id }.count)
@@ -185,7 +205,8 @@ final class XCClient: NSObject, SongProvider, URLSessionTaskDelegate, @unchecked
     birds.reduce(0) { $0 + replacements(for: $1) }
   }
   func accepts(_ candidate: Candidate) -> Bool {
-    rejected[candidate.record.id] == nil && !tracks.contains { $0.id == candidate.record.id }
+    starters[candidate.record.species]?.key != candidate.record.id
+      && rejected[candidate.record.id] == nil && !tracks.contains { $0.id == candidate.record.id }
   }
   @Published var key = ""
   @Published var busy = false

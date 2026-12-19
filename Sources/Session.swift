@@ -241,7 +241,8 @@ func loadBirds(_ prefs: UserDefaults = .standard, birds: [Bird] = flock) -> Set<
   var total: Int { multipleTotal + recallCount.reduce(0, +) }
   let collection: CollectionModel
   init(
-    prefs: UserDefaults = .standard, logURL: URL = GuessLog.location, recordings: URL = songFolder
+    prefs: UserDefaults = .standard, logURL: URL = GuessLog.location, recordings: URL = songFolder,
+    starterMedia: [Int: StarterMedia] = StarterMedia.bundled
   ) {
     log = GuessLog(url: logURL)
     preferences = prefs
@@ -251,8 +252,11 @@ func loadBirds(_ prefs: UserDefaults = .standard, birds: [Bird] = flock) -> Set<
       roundLength = length
     }
     mode = PlayMode(rawValue: prefs.string(forKey: "playMode") ?? "") ?? .recall
-    collection = CollectionModel(prefs: prefs, folder: recordings)
+    collection = CollectionModel(prefs: prefs, folder: recordings, starters: starterMedia)
     active = loadBirds(prefs, birds: collection.birds)
+    if prefs.array(forKey: "practiceBirds") == nil && !starterMedia.isEmpty {
+      active = Set(starterMedia.keys)
+    }
     do { schedule = try ReviewSchedule.load(prefs, log: log) } catch { logError = true }
   }
   @Published var selected: URL?
@@ -305,7 +309,12 @@ func loadBirds(_ prefs: UserDefaults = .standard, birds: [Bird] = flock) -> Set<
       justDeleted = false
       let p = try AVAudioPlayer(contentsOf: selected)
       player = p
-      p.volume = 0.65
+      if let media = collection.starters[bird.id], selected == media.audio {
+        p.currentTime = media.offset
+        p.volume = media.volume
+      } else {
+        p.volume = 0.65
+      }
       guard p.play() else {
         error = true
         return
@@ -314,7 +323,9 @@ func loadBirds(_ prefs: UserDefaults = .standard, birds: [Bird] = flock) -> Set<
       tried = true
       let current = UUID()
       token = current
-      timer = Timer.scheduledTimer(withTimeInterval: min(12, p.duration), repeats: false) {
+      timer = Timer.scheduledTimer(
+        withTimeInterval: min(12, p.duration - p.currentTime), repeats: false
+      ) {
         [weak self] _ in
         Task { @MainActor in if self?.token == current { self?.stop() } }
       }

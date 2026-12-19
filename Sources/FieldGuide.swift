@@ -40,7 +40,17 @@ struct DownloadPanel: View {
 struct ExtraCredits: View {
   @ObservedObject var collection: CollectionModel
   let bird: Bird
+  private func credit(_ kind: String, _ item: StarterMedia.Credit) -> some View {
+    HStack {
+      Link(kind + " · " + item.author, destination: item.url)
+      Link(item.license, destination: item.terms)
+    }.font(.caption).tint(pine)
+  }
   var body: some View {
+    if let media = collection.starters[bird.id] {
+      credit("Photo", media.photo)
+      credit("Song", media.song)
+    }
     ForEach(collection.tracks.filter { $0.species == bird.id }) { r in
       HStack {
         Link("XC" + r.id + " · " + r.author, destination: r.source)

@@ -20,7 +20,8 @@ struct Bird: Codable, Identifiable {
   let eBirdURL: URL
   var family: String?
   var photoURL: URL {
-    songFolder.deletingLastPathComponent().appendingPathComponent("Photos/\(id).jpg")
+    if let starter = StarterMedia.bundled[id] { return starter.picture }
+    return songFolder.deletingLastPathComponent().appendingPathComponent("Photos/\(id).jpg")
   }
   var hasPhoto: Bool { FileManager.default.fileExists(atPath: photoURL.path) }
   var photo: Image {

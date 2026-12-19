@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+[[ -d Data/Starter ]] || { echo "Missing Data/Starter. See README for the release media." >&2; exit 1; }
 version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Info.plist)
 name="Dawn-Chorus-$version.dmg"
 tools=".build/dmg-venv/bin"

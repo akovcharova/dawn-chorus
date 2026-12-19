@@ -1,6 +1,6 @@
 # Third-party notices
 
-Dawn Chorus is an independent bird study app. The [MIT license](LICENSE) covers the project's original code, documentation and artwork. Third-party services, datasets, recordings and photographs retain their own terms. Each installation obtains its own downloads, including media for the suggested beginner set.
+Dawn Chorus is an independent bird study app. The [MIT license](LICENSE) covers the project's original code, documentation and artwork. Third-party services, datasets, recordings and photographs retain their own terms. The release includes 13 photos and 13 songs from Wikimedia Commons. See [CREDITS.md](CREDITS.md) for each creator, file page, license and processing notes, including photo use in screenshots. The individual Creative Commons licenses continue to apply to these files. Further downloads are personal to each installation.
 
 ## Taxonomy and species lists
 

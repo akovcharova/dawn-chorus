@@ -94,7 +94,7 @@ private struct FakeSongs: SongProvider {
     let testPrefs = UserDefaults(suiteName: "test." + UUID().uuidString)!
     let logURL = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: logURL) }
-    let g = Session(prefs: testPrefs, logURL: logURL, recordings: folder)
+    let g = Session(prefs: testPrefs, logURL: logURL, recordings: folder, starterMedia: [:])
     g.openProfile()
     assert(g.attempts.isEmpty && !g.logError)
     g.profile = false
@@ -123,7 +123,27 @@ private struct FakeSongs: SongProvider {
     assert(BeginnerSet.name(in: library) != title)
     let resources = try FileManager.default.contentsOfDirectory(atPath: root.path)
     assert(!resources.contains { $0.hasSuffix(".mp3") || $0.hasSuffix(".jpg") })
-    print("Passed beginner suggestion, listening tips and media-free build.")
+    if resources.contains("Starter") {
+      let demoPrefs = UserDefaults(suiteName: "test." + UUID().uuidString)!
+      let demo = Session(prefs: demoPrefs, logURL: logURL, recordings: folder)
+      assert(demo.active == Set(flock.map(\.id)))
+      for bird in flock {
+        let media = StarterMedia.bundled[bird.id]!
+        let player = try AVAudioPlayer(contentsOf: media.audio)
+        assert(
+          player.duration > media.offset + 1 && NSImage(contentsOf: media.picture)?.isValid == true)
+        assert(
+          demo.collection.songs(for: bird) == [media.audio]
+            && demo.collection.needed(for: bird) == 2)
+        assert(!media.song.author.isEmpty && !media.photo.author.isEmpty)
+      }
+      let song = StarterMedia.bundled[0]!.audio
+      demo.collection.delete(song)
+      let again = CollectionModel(prefs: demoPrefs, folder: folder)
+      assert(
+        again.songs(for: flock[0]).isEmpty && FileManager.default.fileExists(atPath: song.path))
+      print("Verified 13 offline photos, recordings, credits and persistent exclusions.")
+    }
     var row: [String: Any] = [
       "id": "75501", "gen": "Cardinalis", "sp": "cardinalis", "q": "A", "type": "song",
       "rec": "Sample", "file": "https://xeno-canto.org/75501/download", "file-name": "test.mp3",
