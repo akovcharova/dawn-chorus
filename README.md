@@ -2,6 +2,8 @@
 
 Learn bird songs by ear on a Mac. The Mac installer includes a photo, song, mnemonic and listening tip for each of 13 Eastern US birds. Start offline, then add birds from anywhere in the world.
 
+[Install](#install-on-a-mac) · [First quiz](#start-your-first-quiz) · [Screenshots](#screenshots) · [Study sets](#make-your-own-study-set) · [Developer guide](DEVELOPER.md)
+
 ## Install on a Mac
 
 **[Download Dawn Chorus for Mac](https://github.com/akovcharova/dawn-chorus/releases/latest)** · Choose the **.dmg** under **Assets**. The offline starter set is included starting with version 2.4.
@@ -42,13 +44,18 @@ For additional species or more recordings, get your own [Xeno-canto API key](htt
 
 Screenshots use sample practice data. [Photo credits and licenses](CREDITS.md) include the Northern Cardinal by Rhododendrites, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
-## Copy a bird list from eBird
+## Practice modes
 
-1. On an eBird hotspot’s **Bird List** page, choose your date filters and let the list load. Click inside the page and press **⌘A**, then **⌘C**.
-2. Open **Field guide → New set**, give it a name and click **Paste eBird page**. Dawn Chorus reads the copied names and species links locally. You can also paste with **⌘V** in the text box and let **Review birds** extract names from the text.
-3. Check the matches by family before confirming. Only copied content is available. If the page has more results, copy each page and use the button again to append. Duplicates merge on review.
+Use the switch at the top of the window. The app remembers your choice.
 
-Copy the page contents rather than the address. Navigation and unmatched text are skipped for page imports. Check the extracted list for missing birds or incorrect matches, especially when the page includes observer names or unusual taxa.
+- **Recall** accepts a four-letter bird code or full English name. Type `AMRO` or `American Robin`, then press Return or click **Check**. Capitalization, hyphens and spaces in names are optional. Unknown entries let you retry. A recognized answer is scored immediately. Recall recognizes library names and the downloaded code list. Find the codes in the Field guide.
+- **Multiple choice** shows four species and **None of the above** immediately. About one in five questions omit the singing bird from the four names. Small practice groups draw extra names from the Field guide. Only selected birds supply the audio.
+
+Typed guesses and Multiple choice are scored automatically. If you use **Hint** and click a bird name in Recall, you can still mark **Got it** or **Missed**. Select **Next** or press Return to continue. Switch modes before answering to keep the current recording and round progress.
+
+## Quiz length
+
+Choose 1–100 songs in **Field guide → Quiz length**. The default is 10. Choose a preset or use the stepper. Changes apply when you close the guide. If you have already completed that many songs, the new length starts with the next quiz. The setting is saved across launches.
 
 ## Make your own study set
 
@@ -63,7 +70,7 @@ Red-eyed Vireo
 ```
 
 - **Review birds** groups matches by family. Choose whole families or individual birds. Blank lines and duplicates are ignored. Go back to fix unmatched names, or continue to skip them.
-- Use eBird English names or scientific names such as `Turdus merula`. The locally cached North American code list also supports entries like `AMRO`. For international birds, use full names. Any species listed in [mnemonics.json](Resources/mnemonics.json) shows its memory phrase and listening tip across study sets.
+- Use eBird English names or scientific names such as `Turdus merula`. The locally cached North American code list also supports entries like `AMRO`. For international birds, use full names. When a bird has a mnemonic or listening tip, it appears in every set that includes the bird.
 - **Review downloads** counts only missing media. Choose **Save without downloading** to prepare a set offline. To resume a partial download, select the set, choose **Edit set**, and review it again. Some species have no suitable song or photo. A missing picture uses a bird icon.
 - Switch saved sets with the menu beside **New set**. Switching starts a fresh round. **Edit set** changes the saved list. Using the individual switches creates a temporary selection you can save separately. The trash button removes only the set. Your files and review history stay in the library.
 
@@ -71,38 +78,13 @@ On first launch the app downloads the [IBP/AOS alpha codes](https://birdpop.org/
 
 The first list import needs internet to cache the [eBird species catalog](https://api.ebird.org/v2/ref/taxonomy/ebird?fmt=json&cat=species). Matching runs locally. Without that catalog you can still select birds in your library. Downloading media sends species lookups to Wikipedia, Wikimedia Commons and Xeno-canto. Only Xeno-canto receives your API key. **Save in Keychain** is optional. Use **Use saved key** or **Forget key** on the download screen when songs are missing.
 
-## Adding mnemonics and listening tips
+## Copy a bird list from eBird
 
-Edit [Resources/mnemonics.json](Resources/mnemonics.json). Use the scientific name exactly as shown on the answer screen as the key. Include the English name in `name`, a short memory phrase in `mnemonic`, and an optional listening cue in `tip`. Keep one entry per species.
+1. On an eBird hotspot’s **Bird List** page, choose your date filters and let the list load. Click inside the page and press **⌘A**, then **⌘C**.
+2. Open **Field guide → New set**, give it a name and click **Paste eBird page**. Dawn Chorus reads the copied names and species links locally. You can also paste with **⌘V** in the text box and let **Review birds** extract names from the text.
+3. Check the matches by family before confirming. Only copied content is available. If the page has more results, copy each page and use the button again to append. Duplicates merge on review.
 
-Run `./build.sh test` and `./build.sh`, then reopen the rebuilt app. Existing study sets pick up new entries without another import. Adding an entry does not add the bird to the [beginner set](Resources/birds.json) or download media.
-
-## Practice modes
-
-Use the switch at the top of the window. The app remembers your choice.
-
-- **Recall** accepts a four-letter bird code or full English name. Type `AMRO` or `American Robin`, then press Return or click **Check**. Capitalization, hyphens and spaces in names are optional. Unknown entries let you retry. A recognized answer is scored immediately. Recall recognizes library names and the downloaded code list. Find the codes in the Field guide.
-- **Multiple choice** shows four species and **None of the above** immediately. About one in five questions omit the singing bird from the four names. Small practice groups draw extra names from the Field guide. Only selected birds supply the audio.
-
-Typed guesses and Multiple choice are scored automatically. If you use **Hint** and click a bird name in Recall, you can still mark **Got it** or **Missed**. Select **Next** or press Return to continue. Switch modes before answering to keep the current recording and round progress.
-
-## Quiz length
-
-Choose 1–100 songs in **Field guide → Quiz length**. The default is 10. Choose a preset or use the stepper. Changes apply when you close the guide. If you have already completed that many songs, the new length starts with the next quiz. The setting is saved across launches.
-
-## Review timing
-
-Dawn Chorus remembers up to ten answered questions for each bird across both modes. Each wrong choice or **Missed** increases the priority of that bird. With fewer than ten attempts, it uses the available results. Replays, deletions and unanswered questions do not count.
-
-New birds get a first turn. After that, priority is the number of questions answered since that bird was last reviewed multiplied by two plus its recent miss count, or `waiting × (2 + misses)`. Ties are random. The schedule persists across rounds and restarts. Version 1.6 imports existing multiple-choice answers and retains earlier review counts. Older Recall outcomes were not stored individually.
-
-## Your progress
-
-Click the profile icon beside Field guide to see overall multiple-choice accuracy, your current streak, results by bird or day, and a dated list of guesses. Each submitted multiple-choice answer counts immediately, including **None of the above**. The bird breakdown uses the actual singing species. Recall answers do not affect multiple-choice accuracy.
-
-The chart shows the percentage correct for today and the previous nine local calendar days. Hover over a bar to see the exact count. A dash marks days without guesses.
-
-History starts with version 1.5. The app stores each guess locally in `~/Library/Application Support/Dawn Chorus/Guesses.jsonl`. Earlier versions stored review counts and scheduling data only.
+Copy the page contents rather than the address. Navigation and unmatched text are skipped for page imports. Check the extracted list for missing birds or incorrect matches, especially when the page includes observer names or unusual taxa.
 
 ## Remove a busy recording
 
@@ -114,40 +96,30 @@ For a downloaded song, choose **Delete recording** to immediately remove the loc
 
 To fill the gaps, open **Field guide → Xeno-canto**, enter your API key and select **Find replacements**. The app skips known clips and favors songs with no other species listed. Background sounds can still be present.
 
-## Build on macOS
+## Your progress
 
-The full-size media files stay outside Git. For the same starter set as the release, open the DMG in Finder, right-click Dawn Chorus, choose **Show Package Contents**, and copy `Contents/Resources/Starter` into the project's `Data/` folder as `Data/Starter`. The build verifies the files against [the starter checksums](Packaging/starter.sha256). Without this folder the app still builds. Choose **Field guide → Beginner set → Review birds → Review downloads** to download your own media.
+Click the profile icon beside Field guide to see overall multiple-choice accuracy, your current streak, results by bird or day, and a dated list of guesses. Each submitted multiple-choice answer counts immediately, including **None of the above**. The bird breakdown uses the actual singing species. Recall answers do not affect multiple-choice accuracy.
 
-To build from source, clone the repository or unzip the source archive. Use a Mac with recent Apple Command Line Tools and Swift 6. Run `xcode-select --install` if you need the tools. Run the following commands in Terminal from the project directory.
+The chart shows the percentage correct for today and the previous nine local calendar days. Hover over a bar to see the exact count. A dash marks days without guesses.
 
-```sh
-./build.sh test
-./build.sh
-open ".build/Dawn Chorus.app"
-```
+## Review timing
 
-The app is signed locally for development. Tests cover list matching, study sets, scoped imports, bird selection, the review queue, recording rotation and bundled resources. They run without network access or an API key.
+Dawn Chorus remembers up to ten answered questions for each bird across both modes. Each wrong choice or **Missed** increases the priority of that bird. With fewer than ten attempts, it uses the available results. Replays, deletions and unanswered questions do not count.
+
+New birds get a first turn. After that, birds you missed more often or haven’t heard in a while come up sooner. Your schedule carries over between quizzes and app launches.
 
 ## Local data
 
-Study sets, imported bird metadata, review timing and settings use local macOS preferences. Downloads and the taxonomy cache live in `~/Library/Application Support/Dawn Chorus/`, with media in `Photos/` and `Songs/`.
+Your study sets, settings and quiz history stay on your Mac. Downloaded photos and recordings live in `~/Library/Application Support/Dawn Chorus/`.
 
 The 13 built-in songs count toward the target of three recordings per bird. The app keeps existing study sets, downloaded songs and exclusions across updates. For the 13 starter species it displays the included photographs.
 
 The separate **Field guide → Xeno-canto** panel fills missing songs across the entire library or finds replacements for deleted clips. Use **Edit set** for downloads limited to one set.
 
-## Create a DMG
+## Media credits
 
-With the verified `Data/Starter` folder in place, run `./make-dmg.sh` on macOS with Python 3.9 or newer and a Swift toolchain that supports both Mac architectures. The script installs [dmgbuild](https://github.com/dmgbuild/dmgbuild) in a local virtual environment under `.build/`, runs the tests, builds the universal app, and verifies the mounted disk image. The DMG and SHA-256 checksum are written to `.build/`.
-
-## Sharing a build
-
-The DMG contains the verified starter set and its attribution and license notices. Additional media is downloaded on each Mac. Keep API keys, downloaded catalogs, backups and user data private.
+Expand any bird in the Field guide for photo and recording credits, including the starter media. See [credits](CREDITS.md) for sources and [third-party notices](THIRD_PARTY_NOTICES.md) for reuse terms.
 
 ## License and data use
 
 The original code, documentation and artwork are available under the [MIT license](LICENSE). This app is configured for personal, noncommercial study. [eBird.org](https://ebird.org/) supplies taxonomy data and requires prior written permission for commercial API use. Individual recordings and photos have separate licenses. Read the [third-party notices](THIRD_PARTY_NOTICES.md) before reusing the data or distributing a build.
-
-## Media credits
-
-Expand any bird in the Field guide for photo and recording credits, including the starter media. See [credits](CREDITS.md) for sources and [third-party notices](THIRD_PARTY_NOTICES.md) for reuse terms.
