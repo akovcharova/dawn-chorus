@@ -3,14 +3,10 @@ import SwiftUI
 
 let root = Bundle.main.resourceURL!
 struct Bird: Codable, Identifiable {
-  var id: Int, name: String, latin: String, note: String, phrase: String, credits: String
+  var id: Int, name: String, latin: String, note: String, phrase: String
   let eBirdURL: URL
   var family: String?
   var photoURL: URL {
-    let bundled = root.appendingPathComponent("\(id).jpg")
-    return FileManager.default.fileExists(atPath: bundled.path) ? bundled : localPhoto
-  }
-  var localPhoto: URL {
     songFolder.deletingLastPathComponent().appendingPathComponent("Photos/\(id).jpg")
   }
   var hasPhoto: Bool { FileManager.default.fileExists(atPath: photoURL.path) }
@@ -20,8 +16,6 @@ struct Bird: Codable, Identifiable {
     }
     return Image(systemName: "bird.fill")
   }
-  var hasStarter: Bool { FileManager.default.fileExists(atPath: audio.path) }
-  var audio: URL { root.appendingPathComponent("\(id).mp3") }
 }
 let flock = try! JSONDecoder().decode(
   [Bird].self, from: Data(contentsOf: root.appendingPathComponent("birds.json")))

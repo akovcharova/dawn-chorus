@@ -30,7 +30,7 @@ struct Candidate {
     let id = field("id")
     let kind = field("type").lowercased()
     let q = field("q")
-    guard Int(id) != nil, !b.credits.contains("XC" + id + "."),
+    guard Int(id) != nil,
       field("gen") + " " + field("sp") == b.latin, kind.contains("song"), !kind.contains("subsong"),
       ["A", "B"].contains(q), field("file").hasSuffix("/download"),
       !field("rec").isEmpty
@@ -126,7 +126,8 @@ final class XCClient: NSObject, SongProvider, URLSessionTaskDelegate, @unchecked
       prefs.data(forKey: "birdLibrary").flatMap {
         try? JSONDecoder().decode(BirdLibrary.self, from: $0)
       } ?? BirdLibrary()
-    flags = Set(prefs.stringArray(forKey: "flaggedClips") ?? [])
+    // Old versions also stored flags for bundled numbered MP3s.
+    flags = Set((prefs.stringArray(forKey: "flaggedClips") ?? []).filter { $0.hasPrefix("XC") })
   }
   func mark(_ url: URL, flagged: Bool) {
     if flagged { flags.insert(url.lastPathComponent) } else { flags.remove(url.lastPathComponent) }
@@ -136,8 +137,7 @@ final class XCClient: NSObject, SongProvider, URLSessionTaskDelegate, @unchecked
   func flagged(_ url: URL) -> Bool { flags.contains(url.lastPathComponent) }
   @Published var tracks = Recording.read()
   private func available(for bird: Bird) -> [URL] {
-    let extra = tracks.filter { $0.species == bird.id }.map { $0.url }
-    return (bird.hasStarter ? [bird.audio] : []) + extra
+    tracks.filter { $0.species == bird.id }.map { $0.url }
   }
   func songs(for bird: Bird) -> [URL] {
     available(for: bird).filter { !flagged($0) }
@@ -146,7 +146,7 @@ final class XCClient: NSObject, SongProvider, URLSessionTaskDelegate, @unchecked
     available(for: bird).filter(flagged)
   }
   func needed(for bird: Bird) -> Int {
-    max(0, 3 + (bird.hasStarter ? 1 : 0) - songs(for: bird).count)
+    max(0, 3 - songs(for: bird).count)
   }
   var missing: Int { birds.reduce(0) { $0 + needed(for: $1) } }
   var replacements: Int {

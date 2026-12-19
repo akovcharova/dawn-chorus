@@ -96,13 +96,26 @@ private struct FakeSongs: SongProvider {
     assert(g.attempts.isEmpty && !g.logError)
     g.profile = false
     g.collection.tracks = []
-    if !flock[0].hasStarter { assert(g.pick(flock[0], prefs: testPrefs) == nil) }
+    assert(g.pick(flock[0], prefs: testPrefs) == nil)
+    assert(flock.count == 13 && flock.allSatisfy { !$0.note.isEmpty && !$0.phrase.isEmpty })
+    let beginner = Catalog([], library: flock).parse(BeginnerSet.list)
+    assert(beginner.matches.count == 13 && beginner.unknown.isEmpty)
+    var library = BirdLibrary()
+    let suggested = library.include(beginner.matches)
+    assert(suggested.map(\.id) == flock.map(\.id) && library.additions.isEmpty)
+    assert(suggested.allSatisfy { g.collection.needed(for: $0) == 3 })
+    let title = BeginnerSet.name(in: library)
+    library.sets.append(StudySet(name: title, members: Set(suggested.map(\.id))))
+    assert(BeginnerSet.name(in: library) != title)
+    let resources = try FileManager.default.contentsOfDirectory(atPath: root.path)
+    assert(!resources.contains { $0.hasSuffix(".mp3") || $0.hasSuffix(".jpg") })
+    print("Passed beginner suggestion, listening tips and media-free build.")
     var row: [String: Any] = [
       "id": "75501", "gen": "Cardinalis", "sp": "cardinalis", "q": "A", "type": "song",
       "rec": "Sample", "file": "https://xeno-canto.org/75501/download", "file-name": "test.mp3",
       "lic": "https://creativecommons.org/licenses/by-nc-sa/4.0/", "length": "0:40",
     ]
-    assert(Candidate(row, flock[0]) == nil)
+    assert(Candidate(row, flock[0]) != nil)
     row["id"] = "70000"
     assert(Candidate(row, flock[0]) != nil)
     assert(Candidate(row, flock[1]) == nil)
@@ -125,14 +138,6 @@ private struct FakeSongs: SongProvider {
     for _ in 0..<12 { assert(g.pick(flock[0], prefs: testPrefs) != clip) }
     g.undoFlag()
     assert(g.selected == clip && g.collection.replacements == 0)
-    if flock[0].hasStarter {
-      g.selected = flock[0].audio
-      g.flagCurrent()
-      assert(
-        g.collection.replacements == 1
-          && !g.collection.songs(for: flock[0]).contains(flock[0].audio))
-      g.undoFlag()
-    }
     g.selected = clip
     g.flagCurrent()
     let clean = Candidate(row, flock[0])!
@@ -255,10 +260,6 @@ private struct FakeSongs: SongProvider {
         assert(NSImage(contentsOf: bird.photoURL)?.isValid == true)
       }
       _ = bird.photo
-      if bird.hasStarter {
-        let p = try AVAudioPlayer(contentsOf: bird.audio)
-        assert(p.duration > 2)
-      }
     }
     for index in 0..<100 {
       g.active = Set(flock.shuffled().prefix(1 + index % flock.count).map(\.id))
@@ -402,6 +403,7 @@ private struct FakeSongs: SongProvider {
     let mixed = sets.currentSet!
     assert(first.first?.id == 0 && sets.active.count == 2)
     let second = sets.saveSet(name: "World", taxa: [blackbird, other], editing: nil)
+    assert(second.allSatisfy { $0.phrase.isEmpty && $0.note.isEmpty })
     assert(second.first?.id == first.last?.id && sets.birds.count == flock.count + 2)
     let reopened = Session(prefs: prefs, logURL: typedLog)
     assert(reopened.currentSet?.name == "World" && reopened.active == sets.active)

@@ -53,6 +53,7 @@ private struct SetDraft: Identifiable {
   var id = UUID()
   var editing: StudySet?
   var initial = ""
+  var suggestedName = ""
 }
 struct Guide: View {
   @ViewState private var draft: SetDraft?
@@ -89,16 +90,18 @@ struct Guide: View {
             }
         }
       }.disabled(collection.busy)
-      if collection.tracks.isEmpty && !game.bird.hasStarter {
-        Text(
-          "Start with Save selection to download the first five birds, or paste your own list in New set."
-        ).font(.callout).foregroundStyle(rust)
-      } else {
-        Text("Paste a list in New set, or save the birds switched on below.").font(.callout)
+      HStack {
+        Button("Beginner set…") {
+          draft = SetDraft(
+            initial: BeginnerSet.list, suggestedName: BeginnerSet.name(in: collection.library))
+        }.disabled(collection.busy)
+        Text("13 Eastern US birds with mnemonics and listening tips.").font(.callout)
       }
     }
     .sheet(item: $draft) { item in
-      StudyEditor(game: game, collection: collection, editing: item.editing, initial: item.initial)
+      StudyEditor(
+        game: game, collection: collection, editing: item.editing, initial: item.initial,
+        suggestedName: item.suggestedName)
     }
   }
   @ObservedObject var game: Session
@@ -176,16 +179,21 @@ struct Guide: View {
                 .clipShape(Circle())
               DisclosureGroup {
                 VStack(alignment: .leading, spacing: 5) {
-                  Text(b.note).fixedSize(horizontal: false, vertical: true)
+                  if !b.phrase.isEmpty {
+                    Text("“\(b.phrase)”").italic().foregroundStyle(rust)
+                  }
+                  if !b.note.isEmpty { Text(b.note).fixedSize(horizontal: false, vertical: true) }
+                  if b.note.isEmpty && b.photoCredit == nil
+                    && collection.tracks.allSatisfy({ $0.species != b.id })
+                  {
+                    Text(b.latin).italic()
+                  }
                   ExtraCredits(collection: collection, bird: b)
                   if let credit = b.photoCredit {
                     Link(
                       "Photo · " + credit.artist + " · " + credit.license,
                       destination: credit.source
                     ).font(.caption)
-                  } else {
-                    Text(.init(b.credits)).font(.caption).tint(pine).fixedSize(
-                      horizontal: false, vertical: true)
                   }
                 }.padding(.vertical, 7)
               } label: {
@@ -216,7 +224,7 @@ struct Guide: View {
             Divider()
           }
           Text(
-            "Starter media from Wikimedia Commons. Photos resized. Expand each bird for notes and credits."
+            "Expand a bird for listening tips and media credits."
           ).font(.caption).padding(.vertical, 10)
         }
       }
@@ -236,7 +244,7 @@ struct Guide: View {
                 ForEach(collection.excluded(for: b), id: \.self) { url in
                   HStack {
                     Text(b.name)
-                    Text(url == b.audio ? "Starter" : url.deletingPathExtension().lastPathComponent)
+                    Text(url.deletingPathExtension().lastPathComponent)
                       .font(.caption)
                     Spacer()
                     Button("Restore") { collection.mark(url, flagged: false) }.disabled(

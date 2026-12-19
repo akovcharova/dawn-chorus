@@ -308,15 +308,9 @@ func loadBirds(_ prefs: UserDefaults = .standard, birds: [Bird] = flock) -> Set<
         return
       }
       justFlagged = nil
-      let extra = selected != bird.audio
       let p = try AVAudioPlayer(contentsOf: selected)
       player = p
-      let offset: Double = extra ? 0 : [1: 4.7, 9: 2.5, 11: 0.8][bird.id] ?? 0
-      p.currentTime = offset
-      let volumes: [Int: Float] = [
-        0: 0.44, 1: 0.72, 3: 0.48, 4: 0.68, 5: 0.27, 7: 0.37, 9: 0.46, 11: 0.46, 12: 0.65,
-      ]
-      p.volume = extra ? 0.65 : volumes[bird.id] ?? 1
+      p.volume = 0.65
       guard p.play() else {
         error = true
         return
@@ -325,7 +319,7 @@ func loadBirds(_ prefs: UserDefaults = .standard, birds: [Bird] = flock) -> Set<
       tried = true
       let current = UUID()
       token = current
-      timer = Timer.scheduledTimer(withTimeInterval: min(12, p.duration - offset), repeats: false) {
+      timer = Timer.scheduledTimer(withTimeInterval: min(12, p.duration), repeats: false) {
         [weak self] _ in
         Task { @MainActor in if self?.token == current { self?.stop() } }
       }

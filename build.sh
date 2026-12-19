@@ -11,12 +11,6 @@ resources="$app/Contents/Resources"
 mkdir -p "$resources" "$app/Contents/MacOS"
 cp Info.plist "$app/Contents/"
 cp Resources/birds.json Resources/Dawn.icns "$resources/"
-# Media stays local. Either folder can be empty or incomplete.
-shopt -s nullglob
-for asset in Data/photos/[0-9]*.jpg "${STARTER_DIR:-Data/recordings}"/[0-9]*.mp3; do
-    cp "$asset" "$resources/"
-done
-shopt -u nullglob
 compile=(xcrun swiftc -module-cache-path .build/ModuleCache -parse-as-library)
 case "${1:-build}" in
     test)

@@ -7,8 +7,7 @@ struct PhotoCredit: Codable {
 
 extension Bird {
   var photoCredit: PhotoCredit? {
-    guard photoURL == localPhoto,
-      let data = try? Data(contentsOf: localPhoto.appendingPathExtension("json"))
+    guard let data = try? Data(contentsOf: photoURL.appendingPathExtension("json"))
     else { return nil }
     return try? JSONDecoder().decode(PhotoCredit.self, from: data)
   }
@@ -71,7 +70,7 @@ enum Commons {
   static func download(_ bird: Bird) async throws {
     let (data, credit) = try await photo(for: bird)
     try Task.checkCancellation()
-    let url = bird.localPhoto
+    let url = bird.photoURL
     try FileManager.default.createDirectory(
       at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
     try JSONEncoder().encode(credit).write(to: url.appendingPathExtension("json"), options: .atomic)

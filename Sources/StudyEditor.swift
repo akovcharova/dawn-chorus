@@ -36,6 +36,7 @@ struct StudyEditor: View {
   @ObservedObject var collection: CollectionModel
   let editing: StudySet?
   let initial: String
+  let suggestedName: String
   @Environment(\.dismiss) private var dismiss
   @ViewState private var name = ""
   @ViewState private var input = ""
@@ -74,7 +75,7 @@ struct StudyEditor: View {
       .background(paper).foregroundStyle(pine).tint(pine).preferredColorScheme(.light)
       .interactiveDismissDisabled(collection.busy)
       .task {
-        name = editing?.name ?? ""
+        name = editing?.name ?? suggestedName
         input = initial
         do { catalog = Catalog(try await Catalog.load(), library: game.birds) } catch {
           offline = true
@@ -169,7 +170,9 @@ struct StudyEditor: View {
               HStack {
                 Toggle(t.comName, isOn: selection([t.id]))
                 Spacer()
-                Text(collection.library.existing(t) == nil ? "New" : "In library").font(.caption)
+                let ready =
+                  collection.library.existing(t).map { !collection.songs(for: $0).isEmpty } ?? false
+                Text(ready ? "Playable" : "Needs songs").font(.caption)
                   .foregroundStyle(rust)
               }.padding(.leading, 20)
             }
@@ -202,7 +205,10 @@ struct StudyEditor: View {
     let photos = additions + existing.filter { !$0.hasPhoto }.count
     let songs = 3 * additions + existing.reduce(0) { $0 + collection.needed(for: $1) }
     let downloads = photos + songs > 0
-    Text("\(chosen.count) selected   ·   \(existing.count) in library   ·   \(additions) new").font(
+    let playable = existing.filter { !collection.songs(for: $0).isEmpty }.count
+    Text(
+      "\(chosen.count) selected   ·   \(playable) playable   ·   \(chosen.count - playable) need songs"
+    ).font(
       .headline)
     VStack(alignment: .leading, spacing: 10) {
       Label("\(photos) photos from Wikimedia Commons", systemImage: "photo")

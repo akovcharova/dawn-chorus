@@ -1,6 +1,6 @@
 # Ideas for future releases
 
-These are possibilities for later work. The current app starts from a list supplied by the learner.
+These are possibilities for later work. The app offers a beginner set and accepts lists supplied by the learner.
 
 ## Finding birds
 
@@ -13,7 +13,7 @@ These are possibilities for later work. The current app starts from a list suppl
 
 - Keep a small, reviewed mnemonic file in Git. Key each entry by species and include the English name, original memory phrase and optional listening tip. Keep media outside Git.
 - Offer calls alongside songs, with explicit labels and separate practice settings. Explore seasonal vocal behavior and regional dialects.
-- Suggest a small starter group or build a set from birds the learner often confuses.
+- Build a set from birds the learner often confuses.
 - Let learners preview replacement recordings and flag an incorrect or unhelpful photo.
 
 ## Keeping the library manageable

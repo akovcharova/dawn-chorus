@@ -1,6 +1,6 @@
 # Dawn Chorus
 
-Learn bird songs by ear on a Mac. Start with five Eastern US birds or bring a list from anywhere in the world. Each study set draws on the same local collection of photos and recordings. Once the songs are downloaded, you can practice offline.
+Learn bird songs by ear on a Mac. Try the suggested set of 13 Eastern US birds or bring a list from anywhere in the world. Each study set draws on the same local collection of photos and recordings. Once the songs are downloaded, you can practice offline.
 
 ## License and data use
 
@@ -16,7 +16,7 @@ The original code, documentation and artwork are available under the [MIT licens
    open ".build/Dawn Chorus.app"
    ```
 
-3. A fresh checkout has no songs or photos. In **Field guide**, choose **Save selection** for the first five birds. Give the set a name, such as **Backyard**, and choose **Review birds**.
+3. In **Field guide**, choose **Beginner set** for 13 Eastern US birds with mnemonics and listening tips, or **New set** to bring your own list. Edit the name or list if you like, then choose **Review birds**.
 4. Check the selection, click **Review downloads**, enter your key and choose **Save & download**. The app looks for a photo and up to three Xeno-canto songs per bird. Size estimates vary with recording length. Start small. The app warns at 50 or more requested songs to help avoid bulk downloads.
 5. Choose **Study now**, then **Play song**. Try **Multiple choice** for your first round. The quiz uses only birds with playable recordings in your selection.
 
@@ -43,7 +43,7 @@ Red-eyed Vireo
 ```
 
 - **Review birds** groups matches by family. Choose whole families or individual birds. Blank lines and duplicates are ignored. Go back to fix unmatched names, or continue to skip them.
-- Use eBird English names or scientific names such as `Turdus merula`. The locally cached North American code list also supports entries like `AMRO`. For international birds, use full names. Imported birds may have no mnemonic.
+- Use eBird English names or scientific names such as `Turdus merula`. The locally cached North American code list also supports entries like `AMRO`. For international birds, use full names. The 13 birds in [birds.json](Resources/birds.json) keep their mnemonic and listening tip in any set. Other species have no automatically generated notes.
 - **Review downloads** counts only missing media. Choose **Save without downloading** to prepare a set offline. To resume a partial download, select the set, choose **Edit set**, and review it again. Some species have no suitable song or photo. A missing picture uses a bird icon.
 - Switch saved sets with the menu beside **New set**. Switching starts a fresh round. **Edit set** changes the saved list. Using the individual switches creates a temporary selection you can save separately. The trash button removes only the set. Your files and review history stay in the library.
 
@@ -100,36 +100,16 @@ The app is signed locally for development. Tests cover list matching, study sets
 
 Study sets, imported bird metadata, review timing and settings use local macOS preferences. Downloads and the taxonomy cache live in `~/Library/Application Support/Dawn Chorus/`, with media in `Photos/` and `Songs/`.
 
-Git ignores the entire `Data/` directory. To bundle optional photos for the 13 original species before building, run the following commands.
-
-```sh
-./fetch-photos.sh
-./build.sh
-```
-
-The build copies optional `Data/photos/<id>.jpg` and `Data/recordings/<id>.mp3` files into the local app bundle. IDs come from `Resources/birds.json`. Use the credited originals for the starter tracks because the app adjusts playback for those recordings.
-
-## Recordings
-
-Git tracks no recordings. The app reuses recordings already in `~/Library/Application Support/Dawn Chorus/Songs/` and shares local preferences with other builds using the same bundle identifier.
+All photos and songs use the same in-app download process. The build ignores old media in `Data/`. If you used an older version, choose **Beginner set** to fetch any missing media. Existing Xeno-canto downloads and photos in Application Support are reused.
 
 The separate **Field guide → Xeno-canto** panel fills missing songs across the entire library or finds replacements for flagged clips. Use **Edit set** for downloads limited to one set.
 
-To include the optional original starter set from an existing Dawn Chorus app, point the build at its resources folder. Replace the example path below. This overrides the local starter folder for that build, independently of the photos.
-
-```sh
-export STARTER_DIR="/path/to/Dawn Chorus.app/Contents/Resources"
-./build.sh test
-./build.sh
-unset STARTER_DIR
-```
-
 ## Sharing a build
 
-Share the source so each person can download their own media. For a build without personal media, use a fresh clone with `STARTER_DIR` unset and no `Data/` folder. Check the app's Resources folder before distributing it. Keep API keys, downloaded catalogs, backups and user data private.
+Builds contain the beginner descriptions and app icon. Each person downloads their own photos and recordings. Keep API keys, downloaded catalogs, backups and user data private.
 
 ## Media credits
 
-The [optional photographs](CREDITS.md) come from Wikimedia Commons. Each retains its listed license. The catalog in [Resources/birds.json](Resources/birds.json) also credits the optional starter tracks. Expand an individual bird in the Field guide to see photo and recording credits. Photos for new species come from the Wikipedia article’s free lead image on Wikimedia Commons. Check the linked file page for details. Check each recording’s terms before sharing any audio or app bundle.
+Expand any bird in the Field guide for its downloaded photo and recording credits. See [credits](CREDITS.md) for sources and [third-party notices](THIRD_PARTY_NOTICES.md) for reuse terms.
 
 See [future plans](plans/README.md) for ideas under consideration.

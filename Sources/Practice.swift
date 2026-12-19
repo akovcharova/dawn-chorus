@@ -197,11 +197,7 @@ struct Practice: View {
         Divider()
         Text("“\(game.bird.phrase)”").font(.system(size: 23, weight: .medium, design: .serif))
           .foregroundStyle(rust)
-        Text(
-          game.selected != nil && game.selected != game.bird.audio
-            ? game.bird.note.components(separatedBy: " A chickadee sings")[0].components(
-              separatedBy: " Other birds sing")[0] : game.bird.note
-        ).font(.system(size: 16)).lineSpacing(3).fixedSize(
+        Text(game.bird.note).font(.system(size: 16)).lineSpacing(3).fixedSize(
           horizontal: false, vertical: true)
       }
       controls

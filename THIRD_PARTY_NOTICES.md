@@ -1,6 +1,6 @@
 # Third-party notices
 
-Dawn Chorus is an independent bird study app. The [MIT license](LICENSE) covers the project's original code, documentation and artwork. Third-party services, datasets, recordings and photographs retain their own terms. The source repository includes references and credits for optional starter media. Each installation obtains its own downloads.
+Dawn Chorus is an independent bird study app. The [MIT license](LICENSE) covers the project's original code, documentation and artwork. Third-party services, datasets, recordings and photographs retain their own terms. Each installation obtains its own downloads, including media for the suggested beginner set.
 
 ## Taxonomy and species lists
 
@@ -16,8 +16,8 @@ The [Institute for Bird Populations](https://birdpop.org/pages/birdSpeciesCodes.
 
 [Xeno-canto](https://xeno-canto.org/) contributors choose the license for each recording. Expand a bird in the Field guide to see the recordist, recording page and license. Before sharing or adapting a recording, check its specific terms, including attribution, noncommercial and share-alike conditions where applicable. Some recordings prohibit commercial use.
 
-Use your own [API key](https://xeno-canto.org/account). Respect [API limits](https://xeno-canto.org/explore/api) and the [Xeno-canto terms](https://xeno-canto.org/about/terms). Download small study sets. Contact Xeno-canto about large transfers. Credits for optional starter tracks are in [birds.json](Resources/birds.json).
+Use your own [API key](https://xeno-canto.org/account). Respect [API limits](https://xeno-canto.org/explore/api) and the [Xeno-canto terms](https://xeno-canto.org/about/terms). Download small study sets. Contact Xeno-canto about large transfers.
 
 ## Photographs
 
-Dawn Chorus uses Wikipedia to identify lead images and [Wikimedia Commons](https://commons.wikimedia.org/) for the corresponding thumbnails and file credits. Expand a bird in the Field guide to open the file page. [CREDITS.md](CREDITS.md) lists the optional starter photos, their authors and licenses. The starter photo script resizes images for display. Before redistributing photos, check the original file page and [Commons reuse guidance](https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia).
+Dawn Chorus uses Wikipedia to identify lead images and [Wikimedia Commons](https://commons.wikimedia.org/) for the corresponding thumbnails and file credits. Expand a bird in the Field guide to open the file page. Before redistributing photos, check the original file page and [Commons reuse guidance](https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia).

@@ -16,7 +16,7 @@ struct Taxon: Codable, Identifiable {
   }
   func bird(id: Int) -> Bird {
     Bird(
-      id: id, name: comName, latin: sciName, note: "", phrase: "", credits: "",
+      id: id, name: comName, latin: sciName, note: "", phrase: "",
       eBirdURL: URL(string: "https://ebird.org/species")!.appendingPathComponent(speciesCode),
       family: familyComName)
   }
@@ -152,6 +152,20 @@ struct Catalog {
       at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
     try? data.write(to: file, options: .atomic)
     return result
+  }
+}
+
+enum BeginnerSet {
+  static let list = flock.map(\.name).joined(separator: "\n")
+  static func name(in library: BirdLibrary) -> String {
+    let base = "Eastern US beginners"
+    var name = base
+    var number = 2
+    while library.sets.contains(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame }) {
+      name = "\(base) \(number)"
+      number += 1
+    }
+    return name
   }
 }
 
