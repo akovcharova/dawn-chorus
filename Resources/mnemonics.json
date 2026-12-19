@@ -1,0 +1,67 @@
+{
+  "Cardinalis cardinalis": {
+    "name": "Northern Cardinal",
+    "mnemonic": "Cheer, cheer, pretty pretty pretty",
+    "tip": "Listen for clear sliding whistles followed by a quick string of repeated notes."
+  },
+  "Haemorhous mexicanus": {
+    "name": "House Finch",
+    "mnemonic": "A warble with a question mark",
+    "tip": "A long lively warble often ends in a raspy, drawn-out note."
+  },
+  "Hylocichla mustelina": {
+    "name": "Wood Thrush",
+    "mnemonic": "Ee-oh-lay",
+    "tip": "A low introduction leads to a clear ringing phrase with a delicate trill at the end."
+  },
+  "Icterus galbula": {
+    "name": "Baltimore Oriole",
+    "mnemonic": "A few notes on a flute",
+    "tip": "Listen for rich, rounded whistles with space between short phrases."
+  },
+  "Melospiza melodia": {
+    "name": "Song Sparrow",
+    "mnemonic": "Knock, knock, knock, then a flourish",
+    "tip": "A few emphatic notes introduce a more complicated mix of trills and buzzes."
+  },
+  "Pipilo erythrophthalmus": {
+    "name": "Eastern Towhee",
+    "mnemonic": "Drink your teeeeea",
+    "tip": "One or two sharp notes lead into a long rattling trill."
+  },
+  "Poecile atricapillus": {
+    "name": "Black-capped Chickadee",
+    "mnemonic": "Fee bee",
+    "tip": "The song is a thin high whistle followed by a lower, often broken note. The chick-a-dee sound is a call."
+  },
+  "Spizella passerina": {
+    "name": "Chipping Sparrow",
+    "mnemonic": "A tiny sewing machine",
+    "tip": "A long dry trill of nearly identical notes stays at one pitch."
+  },
+  "Thryothorus ludovicianus": {
+    "name": "Carolina Wren",
+    "mnemonic": "Tea-kettle, tea-kettle, tea-kettle",
+    "tip": "A loud rolling phrase repeats several times on the same beat."
+  },
+  "Turdus migratorius": {
+    "name": "American Robin",
+    "mnemonic": "Cheer up, cheerily, cheer up",
+    "tip": "Listen for short whistled phrases, rising and falling with little pauses between them."
+  },
+  "Vireo olivaceus": {
+    "name": "Red-eyed Vireo",
+    "mnemonic": "Here I am. Where are you?",
+    "tip": "Short, measured phrases alternate up and down with pauses. Listen for the conversational rhythm."
+  },
+  "Zenaida macroura": {
+    "name": "Mourning Dove",
+    "mnemonic": "Coo-AH, coo, coo, coo",
+    "tip": "The second note climbs up. A few low, soft coos trail behind it."
+  },
+  "Zonotrichia albicollis": {
+    "name": "White-throated Sparrow",
+    "mnemonic": "Oh sweet Canada, Canada, Canada",
+    "tip": "Listen for pure whistles that change pitch and settle into repeated groups at the end."
+  }
+}

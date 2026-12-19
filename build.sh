@@ -10,7 +10,7 @@ app="$stage/Dawn Chorus.app"
 resources="$app/Contents/Resources"
 mkdir -p "$resources" "$app/Contents/MacOS"
 cp Info.plist "$app/Contents/"
-cp Resources/birds.json Resources/Dawn.icns "$resources/"
+cp Resources/birds.json Resources/mnemonics.json Resources/Dawn.icns "$resources/"
 compile=(xcrun swiftc -module-cache-path .build/ModuleCache -parse-as-library)
 case "${1:-build}" in
     test)

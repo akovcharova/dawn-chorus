@@ -43,13 +43,19 @@ Red-eyed Vireo
 ```
 
 - **Review birds** groups matches by family. Choose whole families or individual birds. Blank lines and duplicates are ignored. Go back to fix unmatched names, or continue to skip them.
-- Use eBird English names or scientific names such as `Turdus merula`. The locally cached North American code list also supports entries like `AMRO`. For international birds, use full names. The 13 birds in [birds.json](Resources/birds.json) keep their mnemonic and listening tip in any set. Other species have no automatically generated notes.
+- Use eBird English names or scientific names such as `Turdus merula`. The locally cached North American code list also supports entries like `AMRO`. For international birds, use full names. Any species listed in [mnemonics.json](Resources/mnemonics.json) shows its memory phrase and listening tip across study sets.
 - **Review downloads** counts only missing media. Choose **Save without downloading** to prepare a set offline. To resume a partial download, select the set, choose **Edit set**, and review it again. Some species have no suitable song or photo. A missing picture uses a bird icon.
 - Switch saved sets with the menu beside **New set**. Switching starts a fresh round. **Edit set** changes the saved list. Using the individual switches creates a temporary selection you can save separately. The trash button removes only the set. Your files and review history stay in the library.
 
 On first launch the app downloads the [IBP/AOS alpha codes](https://birdpop.org/pages/birdSpeciesCodes.php) and saves them on this Mac. If the download fails, use full names and choose **Field guide → Retry codes** when online.
 
 The first list import needs internet to cache the [eBird species catalog](https://api.ebird.org/v2/ref/taxonomy/ebird?fmt=json&cat=species). Matching runs locally. Without that catalog you can still select birds in your library. Downloading media sends species lookups to Wikipedia, Wikimedia Commons and Xeno-canto. Only Xeno-canto receives your API key. **Save in Keychain** is optional. Use **Use saved key** or **Forget key** on the download screen when songs are missing.
+
+## Adding mnemonics and listening tips
+
+Edit [Resources/mnemonics.json](Resources/mnemonics.json). Use the scientific name exactly as shown on the answer screen as the key. Include the English name in `name`, a short memory phrase in `mnemonic`, and an optional listening cue in `tip`. Keep one entry per species.
+
+Run `./build.sh test` and `./build.sh`, then reopen the rebuilt app. Existing study sets pick up new entries without another import. Adding an entry does not add the bird to the [beginner set](Resources/birds.json) or download media.
 
 ## Practice modes
 
@@ -106,7 +112,7 @@ The separate **Field guide → Xeno-canto** panel fills missing songs across the
 
 ## Sharing a build
 
-Builds contain the beginner descriptions and app icon. Each person downloads their own photos and recordings. Keep API keys, downloaded catalogs, backups and user data private.
+Builds contain the beginner list, listening guide and app icon. Each person downloads their own photos and recordings. Keep API keys, downloaded catalogs, backups and user data private.
 
 ## Media credits
 

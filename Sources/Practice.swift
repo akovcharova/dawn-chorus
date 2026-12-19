@@ -197,8 +197,10 @@ struct Practice: View {
         Divider()
         Text("“\(game.bird.phrase)”").font(.system(size: 23, weight: .medium, design: .serif))
           .foregroundStyle(rust)
-        Text(game.bird.note).font(.system(size: 16)).lineSpacing(3).fixedSize(
-          horizontal: false, vertical: true)
+        if !game.bird.note.isEmpty {
+          Text(game.bird.note).font(.system(size: 16)).lineSpacing(3).fixedSize(
+            horizontal: false, vertical: true)
+        }
       }
       controls
       Spacer(minLength: 0)

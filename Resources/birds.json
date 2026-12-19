@@ -3,104 +3,78 @@
     "id": 0,
     "name": "Northern Cardinal",
     "latin": "Cardinalis cardinalis",
-    "note": "Listen for clear sliding whistles followed by a quick string of repeated notes.",
-    "phrase": "Cheer, cheer, pretty pretty pretty",
     "eBirdURL": "https://ebird.org/species/norcar"
   },
   {
     "id": 1,
     "name": "American Robin",
     "latin": "Turdus migratorius",
-    "note": "Listen for short whistled phrases, rising and falling with little pauses between them.",
-    "phrase": "Cheer up, cheerily, cheer up",
     "eBirdURL": "https://ebird.org/species/amerob"
   },
   {
     "id": 2,
     "name": "Mourning Dove",
     "latin": "Zenaida macroura",
-    "note": "The second note climbs up. A few low, soft coos trail behind it.",
-    "phrase": "Coo-AH, coo, coo, coo",
     "eBirdURL": "https://ebird.org/species/moudov"
   },
   {
     "id": 3,
     "name": "Black-capped Chickadee",
     "latin": "Poecile atricapillus",
-    "note": "The song is a thin high whistle followed by a lower, often broken note. The chick-a-dee sound is a call.",
-    "phrase": "Fee bee",
     "eBirdURL": "https://ebird.org/species/bkcchi"
   },
   {
     "id": 4,
     "name": "White-throated Sparrow",
     "latin": "Zonotrichia albicollis",
-    "note": "Listen for pure whistles that change pitch and settle into repeated groups at the end.",
-    "phrase": "Oh sweet Canada, Canada, Canada",
     "eBirdURL": "https://ebird.org/species/whtspa"
   },
   {
     "id": 5,
     "name": "Carolina Wren",
     "latin": "Thryothorus ludovicianus",
-    "note": "A loud rolling phrase repeats several times on the same beat.",
-    "phrase": "Tea-kettle, tea-kettle, tea-kettle",
     "eBirdURL": "https://ebird.org/species/carwre"
   },
   {
     "id": 7,
     "name": "Eastern Towhee",
     "latin": "Pipilo erythrophthalmus",
-    "note": "One or two sharp notes lead into a long rattling trill.",
-    "phrase": "Drink your teeeeea",
     "eBirdURL": "https://ebird.org/species/eastow"
   },
   {
     "id": 9,
     "name": "Song Sparrow",
     "latin": "Melospiza melodia",
-    "note": "A few emphatic notes introduce a more complicated mix of trills and buzzes.",
-    "phrase": "Knock, knock, knock, then a flourish",
     "eBirdURL": "https://ebird.org/species/sonspa"
   },
   {
     "id": 10,
     "name": "House Finch",
     "latin": "Haemorhous mexicanus",
-    "note": "A long lively warble often ends in a raspy, drawn-out note.",
-    "phrase": "A warble with a question mark",
     "eBirdURL": "https://ebird.org/species/houfin"
   },
   {
     "id": 11,
     "name": "Baltimore Oriole",
     "latin": "Icterus galbula",
-    "note": "Listen for rich, rounded whistles with space between short phrases.",
-    "phrase": "A few notes on a flute",
     "eBirdURL": "https://ebird.org/species/balori"
   },
   {
     "id": 12,
     "name": "Wood Thrush",
     "latin": "Hylocichla mustelina",
-    "note": "A low introduction leads to a clear ringing phrase with a delicate trill at the end.",
-    "phrase": "Ee-oh-lay",
     "eBirdURL": "https://ebird.org/species/woothr"
   },
   {
     "id": 13,
     "name": "Chipping Sparrow",
     "latin": "Spizella passerina",
-    "note": "A long dry trill of nearly identical notes stays at one pitch.",
-    "phrase": "A tiny sewing machine",
     "eBirdURL": "https://ebird.org/species/chispa"
   },
   {
     "id": 14,
     "name": "Red-eyed Vireo",
     "latin": "Vireo olivaceus",
-    "note": "Short, measured phrases alternate up and down with pauses. Listen for the conversational rhythm.",
-    "phrase": "Here I am. Where are you?",
     "eBirdURL": "https://ebird.org/species/reevir"
   }
 ]

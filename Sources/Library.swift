@@ -16,7 +16,7 @@ struct Taxon: Codable, Identifiable {
   }
   func bird(id: Int) -> Bird {
     Bird(
-      id: id, name: comName, latin: sciName, note: "", phrase: "",
+      id: id, name: comName, latin: sciName,
       eBirdURL: URL(string: "https://ebird.org/species")!.appendingPathComponent(speciesCode),
       family: familyComName)
   }

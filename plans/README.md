@@ -11,7 +11,7 @@ These are possibilities for later work. The app offers a beginner set and accept
 
 ## Learning by ear
 
-- Keep a small, reviewed mnemonic file in Git. Key each entry by species and include the English name, original memory phrase and optional listening tip. Keep media outside Git.
+- Expand the [listening guide](../Resources/mnemonics.json) with reviewed entries for more species.
 - Offer calls alongside songs, with explicit labels and separate practice settings. Explore seasonal vocal behavior and regional dialects.
 - Build a set from birds the learner often confuses.
 - Let learners preview replacement recordings and flag an incorrect or unhelpful photo.

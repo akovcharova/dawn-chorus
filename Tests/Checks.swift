@@ -98,6 +98,17 @@ private struct FakeSongs: SongProvider {
     g.collection.tracks = []
     assert(g.pick(flock[0], prefs: testPrefs) == nil)
     assert(flock.count == 13 && flock.allSatisfy { !$0.note.isEmpty && !$0.phrase.isEmpty })
+    for (latin, entry) in ListeningGuide.entries {
+      assert(!latin.isEmpty && !entry.name.isEmpty && !entry.mnemonic.isEmpty)
+    }
+    let oldBird = Data(
+      #"{"id":1234,"name":"Robin","latin":"Turdus migratorius","phrase":"","note":"","eBirdURL":"https://ebird.org/species/amerob"}"#
+        .utf8)
+    let savedBird = try JSONDecoder().decode(Bird.self, from: oldBird)
+    assert(savedBird.phrase == flock[1].phrase && savedBird.note == flock[1].note)
+    let encodedBird = try JSONEncoder().encode(savedBird)
+    let stored = try JSONSerialization.jsonObject(with: encodedBird) as! [String: Any]
+    assert(stored["phrase"] == nil && stored["note"] == nil)
     let beginner = Catalog([], library: flock).parse(BeginnerSet.list)
     assert(beginner.matches.count == 13 && beginner.unknown.isEmpty)
     var library = BirdLibrary()
@@ -403,7 +414,11 @@ private struct FakeSongs: SongProvider {
     let mixed = sets.currentSet!
     assert(first.first?.id == 0 && sets.active.count == 2)
     let second = sets.saveSet(name: "World", taxa: [blackbird, other], editing: nil)
-    assert(second.allSatisfy { $0.phrase.isEmpty && $0.note.isEmpty })
+    let unlisted = Taxon(
+      comName: "Test bird", sciName: "Testus example", speciesCode: "example",
+      familyComName: "Test family"
+    ).bird(id: 9999)
+    assert(unlisted.phrase.isEmpty && unlisted.note.isEmpty)
     assert(second.first?.id == first.last?.id && sets.birds.count == flock.count + 2)
     let reopened = Session(prefs: prefs, logURL: typedLog)
     assert(reopened.currentSet?.name == "World" && reopened.active == sets.active)

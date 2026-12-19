@@ -1,6 +1,6 @@
 # Dawn Chorus credits
 
-The [suggested beginner set](Resources/birds.json) contains 13 species with memory phrases and listening tips. These are study aids, and recordings of the same species can sound different.
+The [suggested beginner set](Resources/birds.json) contains 13 species. The [listening guide](Resources/mnemonics.json) supplies their memory phrases and listening tips. These are study aids, and recordings of the same species can sound different.
 
 ## Photos and recordings
 

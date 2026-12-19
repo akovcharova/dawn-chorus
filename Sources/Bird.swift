@@ -2,8 +2,21 @@ import AVFoundation
 import SwiftUI
 
 let root = Bundle.main.resourceURL!
+struct ListeningGuide: Decodable {
+  let name: String
+  let mnemonic: String
+  let tip: String?
+
+  static let entries = try! JSONDecoder().decode(
+    [String: ListeningGuide].self,
+    from: Data(contentsOf: root.appendingPathComponent("mnemonics.json")))
+}
+
 struct Bird: Codable, Identifiable {
-  var id: Int, name: String, latin: String, note: String, phrase: String
+  var id: Int, name: String, latin: String
+  // Resolve at display time so previously saved birds pick up new notes after an update.
+  var phrase: String { ListeningGuide.entries[latin]?.mnemonic ?? "" }
+  var note: String { ListeningGuide.entries[latin]?.tip ?? "" }
   let eBirdURL: URL
   var family: String?
   var photoURL: URL {
